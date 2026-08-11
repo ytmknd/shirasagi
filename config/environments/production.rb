@@ -44,15 +44,16 @@ Rails.application.configure do
   # config.assets.css_compressor = :sass
 
   # Do not fall back to assets pipeline if a precompiled asset is missed.
-  # config.assets.compile = false
-  config.assets.compile = true
+  # Rails 8.1 and Sprockets 4 must resolve production assets through the
+  # precompiled manifest; runtime compilation bypasses manifest directives.
+  config.assets.compile = false
 
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
   # other asset pipeline configurations.
   config.assets.compress = true
-  config.assets.digest = false
+  config.assets.digest = true
   config.assets.version = '1.0'
   config.sass.debug_info = false # for cms
   config.sass.line_numbers = false
