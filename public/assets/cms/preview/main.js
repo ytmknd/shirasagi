@@ -70,7 +70,9 @@ this.Cms_Form = (function () {
     if (typeof tinymce !== 'undefined') {
       return tinymce.get(id).setContent(html);
     } else if (typeof CKEDITOR !== 'undefined') {
-      return CKEDITOR.instances[id].setData(html);
+      var editor = CKEDITOR.instances[id];
+      editor.setData(html, { callback: function() { editor.updateElement(); } });
+      return;
     }
   };
 
@@ -203,32 +205,32 @@ this.Form_Alert = (function () {
 
   Form_Alert.render = function () {
     $("input:submit").on("click.form_alert", function (e) {
-      var submit = this;
-      var $submit = $(submit);
-      var form = $submit.closest("form");
+      var submitter = this;
+      var $submitter = $(submitter);
+      var $form = $submitter.closest("form");
 
       var resolved = function(html) {
-        var promise = Form_Alert.asyncValidate(form, submit, { html: html });
+        var promise = Form_Alert.asyncValidate($form, submitter, { html: html });
         promise.done(function() {
           if (!SS.isEmptyObject(Form_Alert.alerts)) {
-            Form_Alert.showAlert(form, submit);
-            $submit.trigger("ss:formAlertFinish");
+            Form_Alert.showAlert($form, submitter);
+            $submitter.trigger("ss:formAlertFinish");
             return;
           }
 
-          $submit.off(".form_alert");
-          $submit.trigger("ss:formAlertFinish");
+          $submitter.off(".form_alert");
+          $submitter.trigger("ss:formAlertFinish");
           // To protected from bubbling events within a event wraps trigger "click" with setTimeout
-          setTimeout(function() { $submit.trigger("click"); }, 0);
+          setTimeout(function() { $submitter.trigger("click"); }, 0);
         });
       };
 
       var rejected = function(xhr, status, error) {
         alert(error);
-        $submit.trigger("ss:formAlertFinish");
+        $submitter.trigger("ss:formAlertFinish");
       };
 
-      $submit.trigger("ss:formAlertStart");
+      $submitter.trigger("ss:formAlertStart");
       Cms_Form.getHtml(resolved, rejected);
 
       e.preventDefault();
@@ -236,11 +238,11 @@ this.Form_Alert = (function () {
     });
   };
 
-  Form_Alert.asyncValidate = function (form, submit, opts) {
+  Form_Alert.asyncValidate = function ($form, submitter, opts) {
     Form_Alert.alerts = {};
     var promises = [];
     $.each(Form_Alert.asyncValidations, function () {
-      var promise = this(form, submit, opts);
+      var promise = this($form, submitter, opts);
       promises.push(promise);
     });
 
@@ -261,7 +263,7 @@ this.Form_Alert = (function () {
     });
   };
 
-  Form_Alert.showAlert = function (form, submit) {
+  Form_Alert.showAlert = function ($form, submitter) {
     var $div = $('<div/>', { id: "alertExplanation", class: "errorExplanation" });
     $div.append("<h2>警告</h2>");
 
@@ -288,8 +290,8 @@ this.Form_Alert = (function () {
       allowEdit = false;
     } else if (!SS.isEmptyObject(Form_Alert.alerts["アクセシビリティチェック"])) {
       $.each(Form_Alert.alerts["アクセシビリティチェック"], function(id, alert) {
-        if (alert["msg"] == "アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。") {
-          if ($(submit).attr("name") == "draft_save") {
+        if (alert["msg"] === "アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。") {
+          if (submitter.name === "draft_save" || submitter.name === "branch_save") {
             allowEdit = true;
           } else {
             allowEdit = false;
@@ -307,9 +309,9 @@ this.Form_Alert = (function () {
       fixed: true
     });
     $("#cboxLoadedContent").find(".save").on("click", function () {
-      Form_Alert.runBeforeSave(form, submit);
-      $(submit).off(".form_alert");
-      return $(submit).trigger("click");
+      Form_Alert.runBeforeSave($form, submitter);
+      $(submitter).off(".form_alert");
+      return $(submitter).trigger("click");
     });
     $("#cboxLoadedContent").find(".cancel").on("click", function (e) {
       $.colorbox.close();
@@ -321,8 +323,8 @@ this.Form_Alert = (function () {
     return Form_Alert.beforeSaves.push(callback);
   };
 
-  Form_Alert.asyncValidateSyntaxCheck = function (form, submit, opts) {
-    var promise = Syntax_Checker.asyncCheck();
+  Form_Alert.asyncValidateSyntaxCheck = function ($form, submitter, opts) {
+    var promise = Syntax_Checker.asyncCheck2($form, submitter);
     promise.done(function() {
       $.each(Syntax_Checker.errors, function(id, error) {
         Form_Alert.add("アクセシビリティチェック", error["ele"], error["msg"]);
@@ -332,41 +334,43 @@ this.Form_Alert = (function () {
   };
 
   Form_Alert.wrapDeferred = function (validate) {
-    return function (form, submit) {
+    return function ($form, submitter, opts) {
       var d = $.Deferred();
       try {
-        validate(form, submit);
+        validate($form, submitter, opts);
         d.resolve();
       } catch (ex) {
         d.reject(ex);
       }
-      return d.promise(form, submit);
+      return d.promise($form, submitter, opts);
     };
   };
 
-  Form_Alert.clonedName = function (form, submit) {
-    var name = $(form).find("#addon-basic #item_name");
-    if ($(submit).hasClass("publish_save") && /^\[複製\]/.test($(name).val())) {
-      var addonName = $(name).closest(".addon-view").find("header").text();
-      return Form_Alert.add(addonName, name, "タイトルに[複製]が含まれています。");
+  Form_Alert.clonedName = function ($form, submitter, _opts) {
+    var $name = $form.find("#addon-basic #item_name");
+    if ($(submitter).hasClass("publish_save") && /^\[複製\]/.test($name.val())) {
+      var addonName = $name.closest(".addon-view").find("header").text();
+      return Form_Alert.add(addonName, $name, "タイトルに[複製]が含まれています。");
     }
   };
 
-  Form_Alert.closeConfirmation = function (form, submit) {
+  Form_Alert.closeConfirmation = function ($form, submitter, _opts) {
     var addonName, msg;
-    if ($(submit).attr("data-close-confirmation")) {
+    if ($(submitter).attr("data-close-confirmation")) {
       addonName = "非公開状態で保存しようとしています";
       msg = null;
-      if ($(submit).attr("data-contain-links-path")) {
-        msg = '<a href="' + $(submit).attr("data-contain-links-path") + '" target="_blank" rel="noopener">' + "このページへのリンクを確認する。" + '</a>';
+      if ($(submitter).attr("data-contain-links-path")) {
+        msg = $("<a/>", { href: $(submitter).attr("data-contain-links-path"), target: "_blank", ref: "noopener" })
+          .text("このページへのリンクを確認する。")
+          .prop("outerHTML");
       }
       return Form_Alert.add(addonName, null, msg);
     }
   };
 
-  Form_Alert.snsPostConfirmation = function (form, submit) {
+  Form_Alert.snsPostConfirmation = function ($form, submitter) {
     var addonName, messages, f;
-    f = $(submit).data("sns-post-confirmation");
+    f = $(submitter).data("sns-post-confirmation");
 
     messages = [];
     if (f) {
@@ -758,7 +762,8 @@ this.Syntax_Checker = (function () {
                 $(self.form.addonSelector).find("button.syntax-check").trigger("click");
               },
               error: function (xhr, status, error) {
-                console.log(error);
+                console.warn(error);
+                alert("自動修正に失敗しました。");
               },
               complete: function (xhr, status) {
                 ev.target.disabled = false;
@@ -970,6 +975,33 @@ this.Syntax_Checker = (function () {
     return defer.promise();
   };
 
+  Syntax_Checker.asyncCheck2 = function ($form, submitter) {
+    Syntax_Checker.reset();
+
+    var defer = $.Deferred();
+    // .cms-body-checker は 2 つある。cms/addon/body と cms/addon/form/page と。
+    // （どちらを選択しても問題ないけど念のため）表示されている方の .cms-body-checker を選択する。
+    var cmsChecker = $form.find(":not(.hide) .cms-body-checker")[0];
+    if (!cmsChecker) {
+      defer.resolve();
+      return defer.promise();
+    }
+
+    var callback = function(ev) {
+      $.each(ev.detail.errors, function() {
+        Syntax_Checker.errors.push(this);
+      });
+      defer.resolve();
+    };
+
+    $form[0].addEventListener("ss:formAlert:done", callback, { once: true });
+
+    var ev = new CustomEvent("ss:formAlert:run", { submitter: submitter });
+    cmsChecker.dispatchEvent(ev);
+
+    return defer.promise();
+  };
+
   Syntax_Checker.reset = function () {
     Syntax_Checker.errors = [];
     Syntax_Checker.errorCount = 0;
@@ -1046,14 +1078,14 @@ this.Syntax_Checker = (function () {
       contentType: "application/json",
       success: function(data, textStatus, xhr) {
         Syntax_Checker.showServerResult(checks, contents, data, textStatus, xhr);
-        defer.resolve({ status: Syntax_Checker.errors.length == 0 ? "ok" : "failed" });
+        defer.resolve({ status: Syntax_Checker.errors.length === 0 ? "ok" : "failed" });
       },
       error: function (xhr, status, error) {
         Syntax_Checker.resultBox.showServerError();
         defer.reject(null, null, error);
       },
       complete: function (xhr, status) {
-        defer.resolve({ status: Syntax_Checker.errors.length == 0 ? "ok" : "failed" });
+        defer.resolve({ status: Syntax_Checker.errors.length === 0 ? "ok" : "failed" });
       }
     });
   };
@@ -1074,7 +1106,7 @@ this.Syntax_Checker = (function () {
       Syntax_Checker.afterCheck();
     }
 
-    var warnMessages = ["アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。","動画や音声を含む場合、説明があるか確認してください。"];
+    var warnMessages = ["アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。","動画や音声を本文に埋め込む場合は説明を記述してください。"];
     var allowEdit = true;
     $.each(Syntax_Checker.errors, function(id, error) {
       if (warnMessages.includes(error['msg'])) {
@@ -1097,11 +1129,11 @@ this.Syntax_Checker = (function () {
 
   Syntax_Checker.message = {
     invalidOrderOfH: "見出し(H)の順番が不正です。",
-    checkLinkText: "リンクのテキストを確認してください。",
+    checkLinkText: "Translation missing: ja.errors.messages.check_link_text",
   };
   Syntax_Checker.detail = {
     invalidOrderOfH: ["適切な順に配置してください。"],
-    checkLinkText: ["リンク内のテキストは遷移先を表すものを設定してください。"],
+    checkLinkText: "Translation missing: ja.errors.messages.syntax_check_detail.check_link_text",
   };
 
   return Syntax_Checker;
@@ -1415,7 +1447,7 @@ this.Mobile_Size_Checker = (function () {
     return defer.promise();
   };
 
-  Mobile_Size_Checker.asyncValidateHtml = function (form, submit, opts) {
+  Mobile_Size_Checker.asyncValidateHtml = function ($form, submitter, opts) {
     var promise = Mobile_Size_Checker.asyncCheckHtmlSize(opts.html);
     promise.done(function() {
       if (Mobile_Size_Checker.errors.length === 0) {
@@ -1725,7 +1757,7 @@ this.Backlink_Checker = (function () {
 
   Backlink_Checker.itemId = null;
 
-  Backlink_Checker.asyncCheck = function(form, submit, _opts) {
+  Backlink_Checker.asyncCheck = function($form, submitter, _opts) {
     var defer = $.Deferred();
     if (!Backlink_Checker.enabled || !Backlink_Checker.url || !Backlink_Checker.itemId) {
       defer.resolve();
@@ -1735,7 +1767,7 @@ this.Backlink_Checker = (function () {
     $.ajax({
       url: Backlink_Checker.url,
       method: "post",
-      data: { item: { id: Backlink_Checker.itemId, submit: submit.name } },
+      data: { item: { id: Backlink_Checker.itemId, submit: submitter.name } },
       cache: false,
       success: function(data) {
         if (data["errors"] && data["errors"].length > 0) {
@@ -3127,9 +3159,6 @@ this.SS_SearchUI = (function () {
     var tr = $(item).closest("tr");
 
     tr.remove();
-    if (table.find("tbody tr").size() === 0) {
-      table.hide();
-    }
     table.trigger("change");
   };
 
@@ -3220,6 +3249,15 @@ this.SS_SearchUI = (function () {
     e.preventDefault();
   };
 
+  SS_SearchUI.deselectAll = function (ev) {
+    ev.preventDefault();
+
+    var $table = $(this).closest(".ajax-selected");
+    $table.find("tbody tr .deselect").each(function() {
+      SS_SearchUI.defaultDeselector($(this));
+    });
+  };
+
   SS_SearchUI.toggleSelectButton = function ($el) {
     if (!$el) {
       $el = $("#ajax-box");
@@ -3252,9 +3290,7 @@ this.SS_SearchUI = (function () {
       var $this = $(this);
       SS.justOnce(this, "searchUI", function() {
         $this.on("click", "a.deselect", SS_SearchUI.deselect);
-        if ($this.find("a.deselect").size() === 0) {
-          $this.hide();
-        }
+        $this.on("click", "[name='delete_all']", SS_SearchUI.deselectAll);
       });
     });
   };
@@ -3322,6 +3358,9 @@ this.SS_SearchUI = (function () {
           },
           error: function (_data, _status) {
             $el.find(".pagination").html("== Error ==");
+          },
+          complete: function (_xhr, _status) {
+            $("#cboxContent").trigger("ss:ajaxPagination");
           }
         });
 
@@ -4031,6 +4070,7 @@ SS_Preview = (function () {
     }
 
     SS_Preview.instance = new SS_Preview("#ss-preview");
+    document.body.setAttribute("aria-busy", true);
 
     SS_Preview.loadJQuery(function() {
       $.when(
@@ -4038,6 +4078,7 @@ SS_Preview = (function () {
         SS_Preview.lazyLoad(SS_Preview.libs.colorbox),
         SS_Preview.lazyLoad(SS_Preview.libs.dialog)
       ).done(function () {
+        SS_Preview.preventExternalPrevew();
         SS_Preview.instance.initialize(opts);
       });
     });
@@ -4113,6 +4154,44 @@ SS_Preview = (function () {
     return d.promise();
   };
 
+  SS_Preview.preventExternalPrevew = function () {
+    let preventPreview = function (ev) {
+      alert('別サイトに遷移しようとしています。プレビュー時は別サイトへは遷移できません。');
+      return false;
+    };
+    let preventSubmit = function (ev) {
+      alert('プレビューでフォームデータの送信(POST)はできません。');
+      return false;
+    };
+    $(document).on("click", "a[data-external-preview]", preventPreview);
+    $(document).on("submit", "form[data-external-preview]", preventPreview);
+    $(document).on("submit", "form[data-external-submit]", preventSubmit);
+
+    /*
+    let preventPreview = function (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      alert('別サイトに遷移しようとしています。プレビュー時は別サイトへは遷移できません。');
+      return;
+    };
+    let preventSubmit = function (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      alert('プレビューでフォームデータの送信(POST)はできません。');
+      return;
+    };
+    document.querySelectorAll("a[data-external-preview]").forEach(function(element) {
+      element.addEventListener("click", preventPreview, true);
+    });
+    document.querySelectorAll("form[data-external-preview]").forEach(function(element) {
+      element.addEventListener("submit", preventPreview, true);
+    });
+    document.querySelectorAll("form[data-external-submit]").forEach(function(element) {
+      element.addEventListener("submit", preventSubmit, true);
+    });
+    */
+  };
+
   SS_Preview.notice = function (message) {
     if (!SS_Preview.instance) {
       return;
@@ -4153,6 +4232,8 @@ SS_Preview = (function () {
   SS_Preview.prototype.initialize = function(opts) {
     this.$el = $(this.el);
     this.$datePicker = this.$el.find(".ss-preview-date");
+
+    SS_DateTimePicker.renderOnce();
     new SS_DateTimePicker(this.$datePicker, "datetime");
 
     var self = this;
@@ -4326,6 +4407,9 @@ SS_Preview = (function () {
         $el.css('position', 'relative');
       }
     });
+
+    document.body.setAttribute("aria-busy", false);
+    document.body.dispatchEvent(new CustomEvent("ss:previewInitialized"));
   };
 
   SS_Preview.prototype.initializeLayout = function() {
