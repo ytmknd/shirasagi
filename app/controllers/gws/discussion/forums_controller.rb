@@ -17,7 +17,13 @@ class Gws::Discussion::ForumsController < ApplicationController
   end
 
   def set_crumbs
+    set_mode
     @crumbs << [ @cur_site.menu_discussion_label || I18n.t('modules.gws/discussion'), gws_discussion_forums_path ]
+    if @mode == 'editable'
+      @crumbs << [ I18n.t('ss.navi.editable'), action: :index, mode: 'editable' ]
+    else
+      @crumbs << [ I18n.t('ss.navi.readable'), action: :index, mode: 'readable' ]
+    end
   end
 
   def set_item
@@ -66,7 +72,7 @@ class Gws::Discussion::ForumsController < ApplicationController
   def edit
     raise "403" unless @item.allowed?(:edit, @cur_user, site: @cur_site)
     if @item.is_a?(Cms::Addon::EditLock)
-      unless @item.acquire_lock
+      unless @item.acquire_lock(user: @cur_user)
         redirect_to action: :lock
         return
       end

@@ -43,7 +43,10 @@ production: &production
   #   ln_s: create symbolic link
   publish_file_with: cp
 
-  # Upload Policy (restricted, sanitizer)
+  # Download Policy (disallowed)
+  download_policy:
+
+  # Upload Policy (disallowed, restricted, sanitizer)
   upload_policy:
 
   # Sanitizer directories
@@ -83,6 +86,9 @@ production: &production
   updates_and_reloads_nginx_conf: false
 
   dc_guard_timeout_millis: 5000
+
+  notice:
+    timeout_delay: 3600
 
 test:
   <<: *production

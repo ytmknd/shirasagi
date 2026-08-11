@@ -54,13 +54,6 @@ module Cms::PublicFilter
   def set_request_path
     @cur_path ||= request_path
     set_main_path
-    cur_main_path = @cur_main_path.dup
-
-    filter_methods = self.class.private_instance_methods.select { |m| m =~ /^set_request_path_with_/ }
-    filter_methods.each do |name|
-      send(name)
-      break if cur_main_path != @cur_main_path
-    end
   end
 
   def set_main_path
@@ -68,6 +61,13 @@ module Cms::PublicFilter
       @cur_main_path = @cur_path.sub(/^\/#{@cur_site.subdir}/, "")
     else
       @cur_main_path = @cur_path.dup
+    end
+
+    cur_main_path = @cur_main_path.dup
+    filter_methods = self.class.private_instance_methods.select { |m| m =~ /^set_request_path_with_/ }
+    filter_methods.each do |name|
+      send(name)
+      break if cur_main_path != @cur_main_path
     end
   end
 
@@ -213,6 +213,9 @@ module Cms::PublicFilter
   def send_page(page, resp)
     if page.view_layout == "cms/redirect" && !mobile_path?
       @redirect_link = Sys::TrustedUrlValidator.url_restricted? ? trusted_url!(page.redirect_link) : page.redirect_link
+      render html: "", layout: "cms/redirect"
+    elsif (redirect_path = request.env["ss.redirect_path"]) && !mobile_path?
+      @redirect_link = Sys::TrustedUrlValidator.url_restricted? ? trusted_url!(redirect_path) : redirect_path
       render html: "", layout: "cms/redirect"
     elsif resp.media_type == "text/html" && page.layout
       layout = request.xhr? ? false : "cms/page"

@@ -7,6 +7,7 @@ module SS::Model::User
   include SS::Reference::UserExpiration
   include SS::UserImportValidator
   include SS::Addon::LocaleSetting
+  include SS::Addon::MessageDisplaySetting
   include SS::Addon::Ldap::User
   include SS::Addon::MFA::UserSetting
   include SS::Addon::SSO::User
@@ -257,7 +258,7 @@ module SS::Model::User
   end
 
   def tel_label
-    str = ""
+    str = +""
     str += "TEL:#{tel}" if tel.present?
     str += "(#{t(:tel_ext_short)}:#{tel_ext})" if tel_ext.present?
     str

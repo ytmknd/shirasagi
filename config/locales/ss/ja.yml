@@ -134,7 +134,7 @@ ja:
       unseen: 未読一覧
       seen: 既読一覧
       trash: ゴミ箱
-      calendar: カレンダー
+      calendar: カレンダー表示
     links:
       add: 追加する
       cms: サイト管理
@@ -591,10 +591,17 @@ ja:
       gws_use:
         disabled: 使用しない
         enabled: 使用する
+      download_policy:
+        default_none: 既定 (制限なし)
+        default_disallowed: 既定 (ダウンロード禁止)
+        disallowed: ダウンロード禁止
+        none: 制限なし
       upload_policy:
         default_none: 既定 (制限なし)
+        default_disallowed: 既定 (アップロード禁止)
         default_sanitizer: 既定 (無害化)
         default_restricted: 既定 (アップロード拒否)
+        disallowed: アップロード禁止
         sanitizer: 無害化
         restricted: アップロード拒否
       sanitizer_state:
@@ -633,6 +640,9 @@ ja:
       lang:
         ja: 日本語
         en: English (Experimental)
+      message_list_column_order:
+        name_first: 差出人 -> 件名
+        subject_first: 件名 -> 差出人
       link_target:
         _self: 同じタブで開く
         _blank: 新しいタブで開く
@@ -712,6 +722,7 @@ ja:
       ss/oauth2/gws_permission: グループウェア権限
       ss/oauth2/webmail_permission: メール権限
       ss/locale_setting: 言語設定
+      ss/message_display_setting: メール/メッセージ一覧の表示
       ss/mfa/user_setting: MFA設定
       ss/check_links_setting: メール通知設定
 
@@ -802,6 +813,7 @@ ja:
         mypage_domain: マイページドメイン
         group_ids: グループ
         domains_with_subdir: サブディレクトリを含めたドメイン
+        download_policy: ダウンロード制限
         upload_policy: アップロード制限
       ss/model/user:
         name: 氏名
@@ -867,6 +879,7 @@ ja:
         expiration_date: 有効期限（終了）
         domains: ドメイン
         gws_use: グループウェアの使用
+        download_policy: ダウンロード制限
         upload_policy: アップロード制限
         path_id: 書き出しパスID
       ss/user_group_history:
@@ -1153,6 +1166,8 @@ ja:
       ss/addon/locale_setting:
         lang: 言語
         timezone: タイムゾーン
+      ss/addon/message_display_setting:
+        message_list_column_order: メール/メッセージ一覧の表示
       ss/addon/workflow_setting:
         workflow_my_group: 自所属の表示
       ss/api_token:
@@ -1180,6 +1195,8 @@ ja:
         state: 状態
   tooltip:
     ss/model/site:
+      download_policy:
+        - ファイルダウンロード時の動作を設定します。
       upload_policy:
         - ファイルアップロード時の動作を設定します。
     ss/model/user:
@@ -1251,6 +1268,8 @@ ja:
       gws_use:
         - グループウェアを使用するかどうかを指定します。
         - 既定では、グループウェアを使用します。
+      download_policy:
+        - ファイルダウンロード時の動作を設定します。
       upload_policy:
         - ファイルアップロード時の動作を設定します。
       path_id:
@@ -1474,7 +1493,7 @@ ja:
         - Open Graph 形式を選択します。
         - それぞれのSNSでシェアした場合の表示確認を以下のURLからできます。
         - Facebook share debugger：https://developers.facebook.com/tools/debug/sharing/
-        - X(旧twitter) Card Validator：https://cards-dev.twitter.com/validator/
+        - X(旧twitter) Card Validator：https://cards-dev.x.com/validator/
         - LINE Page Poker：https://poker.line.naver.jp/
       opengraph_defaul_image_url:
         - 既定の画像のURL を設定します。
@@ -1486,7 +1505,7 @@ ja:
         - コンシューマーキーとアクセストークン、それぞれのシークレットキーを設定する必要があります。
       twitter_card:
         - X(旧twitter) のカード形式を選択します。
-        - X(旧twitter) でどのような見え方をするかは「X(旧twitter) Card Validator（https://cards-dev.twitter.com/validator）」で確認することができます。
+        - X(旧twitter) でどのような見え方をするかは「X(旧twitter) Card Validator（https://cards-dev.x.com/validator/）」で確認することができます。
       twitter_username:
         - X(旧twitter) のユーザー名を設定します。
         - 設定すると「X(旧twitter) Card Analytics」でアクセスを解析できるようになります。

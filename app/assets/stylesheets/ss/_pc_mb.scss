@@ -2,6 +2,28 @@
 // base
 @use "init";
 
+// サイドメニューのアイコンは、既に application.scss で取り込み済みの Material Icons
+// （material-icons npm パッケージ）のフォントグリフで表示する。新たなフォントの追加は不要。
+// 背景画像ではなくフォントグリフで表示することで color に追従し、
+// グループウェアのコントラスト機能（body * へ color !important を適用）でも色が変わる。
+// 既定の矢印（折りたたみ時の右向き）は Material Icons Outlined に expand_circle_right が
+// 無いため、expand_circle_down（\e7cd）を -90deg 回転させて右向きとして表示する。
+// 展開時（.down）は回転を打ち消して下向きのまま表示する。
+@mixin mi-icon($content: "\e7cd", $left: 35px, $rotate: -90deg) {
+  position: relative;
+
+  &::before {
+    content: $content;
+    position: absolute;
+    top: 50%;
+    left: $left;
+    transform: translateY(-50%) rotate($rotate);
+    font-family: "Material Icons Outlined";
+    font-size: 18px;
+    line-height: 1;
+  }
+}
+
 header,
 footer,
 nav,
@@ -245,17 +267,15 @@ _:future,
 .gws-memo-notice {
   display: inline-block;
   //color: init.$white;
-  a {
+  > .ajax-popup-notice {
+    display: block;
+    position: relative;
+    padding: 12px;
     color: init.$white;
     &:hover {
       background: #424242;
       color: init.$white;
     }
-  }
-  > .ajax-popup-notice {
-    display: block;
-    position: relative;
-    padding: 12px;
     .unseen {
       display: inline-block;
       position: absolute;
@@ -835,7 +855,8 @@ _:future,
   h3 a {
     display: block;
     padding: 5px 15px 5px 60px;
-    background: url(/assets/img/ic-arrow16-off.png) no-repeat 35px center;
+    // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+    @include mi-icon;
   }
 }
 .main-navi-md {
@@ -1013,35 +1034,42 @@ _:future,
   h3:not(.no-icons) a {
     display: block;
     padding: 5px 15px 5px 60px;
-    background: url(/assets/img/ic-arrow16-off.png) no-repeat 35px center;
+    // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+    @include mi-icon;
 
-    &.down {
-      background: url(/assets/img/ic-arrow16down-off.png) no-repeat 35px center;
+    &.down::before {
+      // Material Icons Outlined: expand_circle_down（展開時は回転を打ち消して下向き）
+      content: "\e7cd";
+      transform: translateY(-50%);
     }
 
-    &.management {
-      background: url(/assets/img/ic-setting.png) no-repeat 35px center;
+    &.trash::before {
+      // Material Icons Outlined: delete
+      content: "\e872";
+      transform: translateY(-50%);
     }
 
-    &.trash {
-      background: url(/assets/img/ic-trash.png) no-repeat 35px center;
+    &.management::before {
+      // Material Icons: settings（共有ファイルの歯車と同じアイコン）
+      content: "\e8b8";
+      transform: translateY(-50%);
+      font-family: "Material Icons";
+    }
+
+    &.search::before {
+      // Material Icons Outlined: search
+      content: "\e8b6";
+      left: 34px;
+      transform: translateY(-50%);
     }
 
     &:hover {
-      background: init.$gray1 url(/assets/img/ic-arrow16-on.png) no-repeat 35px
-        center;
-    }
+      background: init.$gray1;
 
-    &.down:hover {
-      background: url(/assets/img/ic-arrow16down-on.png) no-repeat 35px center;
-    }
-
-    &.management:hover {
-      background: init.$gray1 url(/assets/img/ic-setting.png) no-repeat 35px center;
-    }
-
-    &.trash:hover {
-      background: init.$gray1 url(/assets/img/ic-trash.png) no-repeat 35px center;
+      // ホバー時はグリフもオレンジ（検索アイコンと同じ挙動）
+      &::before {
+        color: init.$orange;
+      }
     }
   }
   h3 a {
@@ -1065,12 +1093,14 @@ _:future,
   h3:not(.no-icons) .label {
     display: block;
     padding: 5px 15px 5px 60px;
-    background: url(/assets/img/ic-arrow16-off.png) no-repeat 35px center;
+    // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+    @include mi-icon;
   }
   h3:not(.no-icons) span {
     display: block;
     padding: 5px 15px 5px 60px;
-    background: url(/assets/img/ic-arrow16-off.png) no-repeat 35px center;
+    // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+    @include mi-icon;
   }
   h3:last-child,
   ul:last-child {
@@ -1147,19 +1177,30 @@ _:future,
 
     &:not(.no-icons) {
       padding: 5px 15px 5px 85px;
-      background: url(/assets/img/ic-arrow16-off.png) no-repeat 60px center;
+      // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+      @include mi-icon($left: 60px);
+
+      &.management::before {
+        // Material Icons: settings（共有ファイルの歯車と同じアイコン）
+        content: "\e8b8";
+        transform: translateY(-50%);
+        font-family: "Material Icons";
+      }
+
+      &.search::before {
+        // Material Icons Outlined: search
+        content: "\e8b6";
+        left: 59px;
+        transform: translateY(-50%);
+      }
 
       &:hover {
-        background: init.$gray1 url(/assets/img/ic-arrow16-on.png) no-repeat 60px
-          center;
-      }
+        background: init.$gray1;
 
-      &.management {
-        background: url(/assets/img/ic-setting.png) no-repeat 60px center;
-      }
-
-      &.management:hover {
-        background: init.$gray1 url(/assets/img/ic-setting.png) no-repeat 60px center;
+        // ホバー時はグリフもオレンジ（検索アイコンと同じ挙動）
+        &::before {
+          color: init.$orange;
+        }
       }
     }
   }
@@ -1176,9 +1217,16 @@ _:future,
       a:hover.management,
       a.trash,
       a:hover.trash,
+      a.search,
+      a:hover.search,
       span {
         padding: 5px 15px 5px 35px;
-        background-position: 15px center;
+      }
+
+      // グリフアイコン（::before）をモバイル表示位置へ
+      a::before,
+      span::before {
+        left: 15px;
       }
     }
   }
@@ -1262,19 +1310,26 @@ _:future,
     a {
       display: block;
       padding: 5px 15px 5px 85px;
-      background: url(/assets/img/ic-arrow16-off.png) no-repeat 60px center;
-      &.management {
-        background: url(/assets/img/ic-setting.png) no-repeat 60px center;
-      }
+      // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示
+      @include mi-icon($left: 60px);
       color: init.$black;
+      &.management::before {
+        // Material Icons: settings（共有ファイルの歯車と同じアイコン）
+        content: "\e8b8";
+        transform: translateY(-50%);
+        font-family: "Material Icons";
+      }
       &:hover {
-        background: init.$gray1 url(/assets/img/ic-arrow16-on.png) no-repeat 60px
-          center;
+        background: init.$gray1;
         color: init.$orange;
         text-decoration: none;
+
+        // ホバー時はグリフもオレンジ（検索アイコンと同じ挙動）
+        &::before {
+          color: init.$orange;
+        }
       }
       &:hover.management {
-        background: init.$gray1 url(/assets/img/ic-setting.png) no-repeat 60px center;
         color: init.$orange;
         text-decoration: none;
       }
@@ -1290,7 +1345,10 @@ _:future,
         a,
         a:hover {
           padding: 5px 0 5px 20px;
-          background-position: left center;
+        }
+        // グリフアイコン（::before）もモバイル表示位置（左端）へ
+        a::before {
+          left: 0;
         }
       }
     }
@@ -1556,7 +1614,9 @@ _:future,
 // -------------------------------------------------------------------------------------------------
 // main
 #main:not(.print-preview) {
+  flex: 1;
   width: 100%;
+  min-width: 0;
   padding-bottom: 40px;
   @include init.mb {
     margin: 0 0 100px;
@@ -1623,7 +1683,9 @@ _:future,
     }
     a {
       display: inline-block;
-      @include init.arrow;
+      // Material Icons Outlined: expand_circle_down を回転して右向き矢印として表示（コントラスト機能対応）
+      @include mi-icon($left: 0);
+      padding-left: 22px;
       color: init.$black;
       &:hover {
         color: init.$orange;
@@ -1634,6 +1696,11 @@ _:future,
     }
     a:not(.no-margin) {
       margin-right: 16px;
+    }
+    // ドロップダウン内の項目には矢印グリフを表示しない
+    // （背景画像時代は webmail/_ss.scss の background-image: none で打ち消されていたが、::before グリフには効かないため）
+    .dropdown-menu a::before {
+      content: none;
     }
     .dropdown-toggle {
       &::after {
@@ -1812,6 +1879,9 @@ dl.see {
     font-weight: bold;
     @include init.mb {
       float: none;
+    }
+    .required {
+      margin-left: 0.25em;
     }
   }
   > dd {
@@ -2067,6 +2137,31 @@ footer.send {
 .required {
   color: #e00;
   font-weight: bold;
+}
+
+// 必須マーク: ホバー時に「必須入力」ツールチップを表示（読み上げは aria-label 側で対応）
+// 配色はコントラスト機能に追従させるため background/color は固定指定しない（境界は border のみ）
+.required-mark {
+  position: relative;
+}
+.required-mark .required-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 100;
+  top: 100%;
+  left: 50%;
+  margin-top: 4px;
+  padding: 3px 8px;
+  transform: translateX(-50%);
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.required-mark:hover .required-tooltip {
+  display: block;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -3253,6 +3348,8 @@ form .CodeMirror {
 }
 .input-group {
   display: flex;
+  flex-wrap: wrap;
+  gap: 5px 0;
 
   .input-group-append {
     display: flex;
@@ -3329,6 +3426,14 @@ form .CodeMirror {
       color: #bbb;
     }
   }
+}
+
+// -------------------------------------------------------------------------------------------------
+// Download policy
+
+.download-disallowed, .upload-disallowed {
+  color: init.$gray2;
+  pointer-events: none;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -4248,6 +4353,6 @@ table.check-links-erros {
 // フォントアイコン用スタイル設定クラス
 span[class^="ss-icon-"]::before,
 span[class*=" ss-icon-"]::before {
-  margin-right: 5px !important;
-  font-size: 32px !important;
+  margin-right: 5px;
+  font-size: 32px;
 }

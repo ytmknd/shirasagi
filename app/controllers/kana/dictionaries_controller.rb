@@ -9,6 +9,7 @@ class Kana::DictionariesController < ApplicationController
   private
 
   def set_crumbs
+    @crumbs << [t("modules.kana"), nil]
     @crumbs << [t("kana.dictionary"), action: :index]
   end
 

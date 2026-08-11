@@ -72,7 +72,9 @@ Rails.application.routes.draw do
       get :frame_content, on: :member
     end
     resources :links, concerns: [:deletion]
-    resources :public_links, only: [:index, :show]
+    resources :public_links, only: [:index, :show] do
+      get :menu, on: :collection
+    end
     resources :histories, only: [:index]
     resources :histories, only: [:index, :show], path: 'histories/:ymd', as: :daily_histories do
       match :download, on: :collection, via: [:get, :post]
@@ -83,6 +85,7 @@ Rails.application.routes.draw do
       post :edit_password, on: :member, action: :update_password
     end
     resource :user_locale_setting, only: [:show, :edit, :update]
+    resource :user_message_display_setting, only: [:show, :edit, :update]
     resource :user_form, concerns: [:deletion] do
       resources :user_form_columns, only: %i[index create], path: '/columns' do
         post :reorder, on: :collection

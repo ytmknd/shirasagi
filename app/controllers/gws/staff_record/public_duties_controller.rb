@@ -14,6 +14,7 @@ class Gws::StaffRecord::PublicDutiesController < ApplicationController
   end
 
   def set_crumbs
+    @crumbs << [t("gws/staff_record.staff_records"), gws_staff_record_public_records_path]
     @crumbs << [t("gws/staff_record.divide_duties"), action: :index]
   end
 
@@ -51,7 +52,7 @@ class Gws::StaffRecord::PublicDutiesController < ApplicationController
 
   def edit_charge
     if @item.is_a?(Cms::Addon::EditLock)
-      return redirect_to(action: :lock) unless @item.acquire_lock
+      return redirect_to(action: :lock) unless @item.acquire_lock(user: @cur_user)
     end
   end
 

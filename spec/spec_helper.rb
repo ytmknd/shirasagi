@@ -35,7 +35,6 @@ end
 if analyze_coverage?
   require 'simplecov'
   require 'simplecov-csv'
-  require 'simplecov-html'
 
   formatters = [
     SimpleCov::Formatter::CSVFormatter,
@@ -55,8 +54,8 @@ if analyze_coverage?
 
   SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(formatters)
   SimpleCov.start do
-    add_filter 'spec/'
-    add_filter 'vendor/bundle'
+    skip 'spec/'
+    skip 'vendor/bundle'
   end
 end
 
@@ -134,6 +133,10 @@ RSpec.configure do |config|
 
   config.after(:example) do |example|
     Rails.cache.clear if Rails.cache
+
+    # GWSのテスト後にCMSの公開画面のテストを実行するとロケールが英語になってしまいうまく行かない。
+    # テスト後にロケールをリセットする。
+    I18n.locale = I18n.default_locale
   end
 
   config.after(:example, type: :feature) do
