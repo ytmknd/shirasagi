@@ -34,8 +34,12 @@
       <%= render "form_comment", f: f %>
     <% end %>
     <% if with_approval? %>
-      <%= render "form_approver", f: f %>
-      <%= render "form_circulation", f: f %>
+      <% if route_editor_available? %>
+        <%= render "form_route_editor", f: f, route_item: route_edit_item %>
+      <% else %>
+        <%= render "form_approver", f: f %>
+        <%= render "form_circulation", f: f %>
+      <% end %>
     <% end %>
 
     <dl class="see">

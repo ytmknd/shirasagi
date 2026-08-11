@@ -2,7 +2,7 @@ module Kana::Converter
   @mecab = nil
 
   if SS.config.kana.disable == false
-    require "MeCab"
+    require "mecab"
     @mecab = MeCab::Tagger
 
     #require "natto"

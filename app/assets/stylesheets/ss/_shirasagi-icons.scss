@@ -24,6 +24,7 @@ $shirasagi-icons-map: (
     "workload": "\f101",
     "workflow2": "\f102",
     "workflow": "\f103",
+    "webmail": "\f112",
     "todo": "\f104",
     "tabular": "\f105",
     "survey": "\f106",
@@ -59,6 +60,9 @@ $shirasagi-icons-map: (
 }
 .ss-icon-workflow:before {
     content: map.get($shirasagi-icons-map, "workflow");
+}
+.ss-icon-webmail:before {
+    content: map.get($shirasagi-icons-map, "webmail");
 }
 .ss-icon-todo:before {
     content: map.get($shirasagi-icons-map, "todo");

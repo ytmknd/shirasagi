@@ -34,6 +34,8 @@ en:
 #      depublish: Make private
 #      download_comment: Approval/circular comment CSV
 #      download_attachment: Download attached file
+    links:
+      reroute_route: Change approval route
     buttons:
       save_and_apply: Save and proceed to application
     apis:
@@ -66,6 +68,7 @@ en:
       not_remanded: "Could not remand."
       seen: Confirmed.
       rerouted: Changed approver.
+      rerouted_route: Changed approval route.
 #      no_files: "There are no attached files."
       copy_created: "created by copying %{name}."
       data_might_not_latest: Names and other information are at the time of application. They may differ from the latest one.
@@ -135,6 +138,8 @@ en:
         user_whos_occupation_is_not_found: "The active user who has occupation %{occupation_name} is not found."
         user_is_not_found: The user is not found.
         workflow_user_is_not_selected: An original delegate is not selected.
+        reroute_route_approved: Approved applications cannot have their approval route changed.
+        reroute_route_completed_level: The approval route cannot be changed because an approval level has already completed.
 
   gws_notification:
     gws/workflow2/file:

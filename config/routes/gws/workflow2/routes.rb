@@ -69,6 +69,8 @@ Rails.application.routes.draw do
       resources :approvers, only: %i[show update] do
         post :cancel, on: :member
         post :reroute, on: :member
+        get :edit_route, on: :member
+        put :update_route, on: :member
       end
       resources :inspections, only: %i[update]
       resources :circulations, only: %i[update]

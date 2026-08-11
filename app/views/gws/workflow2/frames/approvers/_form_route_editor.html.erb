@@ -1,0 +1,265 @@
+<%
+  route_model = Gws::Workflow2::Route
+  addon_id = "gws-workflow2-reroute-route"
+
+  build_options = proc do |use_superior, show_title, show_occupation, select_other_label|
+    options = "".html_safe
+    if use_superior
+      options += tag.optgroup(label: t("mongoid.attributes.gws/addon/user/affair_setting.gws_superior_user_ids"), class: "superior") do
+        tag.option(t("mongoid.attributes.gws/addon/user/affair_setting.gws_superior_user_ids"), value: "superior", data: { type: "superior" })
+      end
+    end
+    if show_title
+      options += render(Gws::Workflow2::RouteOption::TitleComponent.new(cur_site: @cur_site, cur_user: @cur_user, cur_group: @cur_group))
+    end
+    if show_occupation
+      options += render(Gws::Workflow2::RouteOption::OccupationComponent.new(cur_site: @cur_site, cur_user: @cur_user, cur_group: @cur_group))
+    end
+    options += render(Gws::Workflow2::RouteOption::UserUnderCurGroupComponent.new(cur_site: @cur_site, cur_user: @cur_user, cur_group: @cur_group))
+    options += tag.option(select_other_label, value: "select_other")
+    tag.option("", value: "", label: " ") + options
+  end
+
+  approver_options0 = build_options.call(
+    @cur_site.workflow_route_approver_superior == "show",
+    @cur_site.workflow_route_approver_title == "show",
+    @cur_site.workflow_route_approver_occupation == "show",
+    t("gws/workflow2.select_other_approvers"))
+  approver_options = build_options.call(
+    false,
+    @cur_site.workflow_route_approver_title == "show",
+    @cur_site.workflow_route_approver_occupation == "show",
+    t("gws/workflow2.select_other_approvers"))
+  circulator_options0 = build_options.call(
+    @cur_site.workflow_route_circulation_superior == "show",
+    @cur_site.workflow_route_circulation_title == "show",
+    @cur_site.workflow_route_circulation_occupation == "show",
+    t("gws/workflow2.select_other_circulations"))
+  circulator_options = build_options.call(
+    false,
+    @cur_site.workflow_route_circulation_title == "show",
+    @cur_site.workflow_route_circulation_occupation == "show",
+    t("gws/workflow2.select_other_circulations"))
+
+  user_ids = []
+  title_ids = []
+  occupation_ids = []
+  route_item.approvers.each do |approver|
+    user_ids << approver[:user_id] if approver[:user_type] == Gws::User.name
+    title_ids << approver[:user_id] if approver[:user_type] == Gws::UserTitle.name
+    occupation_ids << approver[:user_id] if approver[:user_type] == Gws::UserOccupation.name
+  end
+  route_item.circulations.each do |circulation|
+    user_ids << circulation[:user_id] if circulation[:user_type] == Gws::User.name
+    title_ids << circulation[:user_id] if circulation[:user_type] == Gws::UserTitle.name
+    occupation_ids << circulation[:user_id] if circulation[:user_type] == Gws::UserOccupation.name
+  end
+  id_user_map = Gws::User.all.site(@cur_site).in(id: user_ids.compact).active.to_a.index_by(&:id)
+  id_title_map = Gws::UserTitle.all.site(@cur_site).in(id: title_ids.compact).active.to_a.index_by(&:id)
+  id_occupation_map = Gws::UserOccupation.all.site(@cur_site).in(id: occupation_ids.compact).active.to_a.index_by(&:id)
+%>
+
+<template id="<%= addon_id %>-approver-options-template0"><%= approver_options0 %></template>
+<template id="<%= addon_id %>-approver-options-template"><%= approver_options %></template>
+<template id="<%= addon_id %>-circulator-options-template0"><%= circulator_options0 %></template>
+<template id="<%= addon_id %>-circulator-options-template"><%= circulator_options %></template>
+
+<% render_approver_row = proc do |level, id, editable, alternatable, user_type, user_id, user_name| %>
+  <%
+    options_template = level == 1 ? "##{addon_id}-approver-options-template0" : "##{addon_id}-approver-options-template"
+    select_data = { approver_path: gws_apis_users_path(single: true), options_template_ref: options_template }
+    if user_type != "new"
+      select_data[:default_user_type] = user_type
+      select_data[:default_user_id] = user_id
+      select_data[:default_user_name] = user_name
+    end
+  %>
+  <tr data-id="<%= id %>" data-user-type="<%= user_type %>" data-user-id="<%= user_id %>">
+    <td>
+      <%= button_tag t("ss.buttons.delete"), type: "button", name: "delete-row", class: "btn btn-delete" %>
+      <%= hidden_field_tag("item[approvers][][level]", level, id: nil) %>
+      <%= hidden_field_tag("item[approvers][][_id]", id, id: nil) %>
+    </td>
+    <td class="check">
+      <div data-controller="ss--linked-check">
+        <%= hidden_field_tag("item[approvers][][editable]", editable ? 1 : "", id: nil, data: { "ss--linked-check-target" => "target" }) %>
+        <%= check_box_tag("dummy-editable-check", 1, editable, id: nil, data: { "ss--linked-check-target" => "source" }) %>
+      </div>
+    </td>
+    <td class="check">
+      <div data-controller="ss--linked-check">
+        <%= hidden_field_tag("item[approvers][][alternatable]", alternatable ? 1 : "", id: nil, data: { "ss--linked-check-target" => "target" }) %>
+        <%= check_box_tag("dummy-alternatable-check", 1, alternatable, id: nil, data: { "ss--linked-check-target" => "source" }) %>
+      </div>
+    </td>
+    <td>
+      <%= ss_stimulus_tag "gws/workflow2/route_approver_select", data: select_data do %>
+        <%= select_tag "dummy-approver", (level == 1 ? approver_options0 : approver_options), id: nil, class: "approver-select" %>
+        <%= hidden_field_tag("item[approvers][][user_type]", user_type != "new" ? user_type : "", id: nil) %>
+        <%= hidden_field_tag("item[approvers][][user_id]", user_id != "new" ? user_id : "", id: nil) %>
+      <% end %>
+    </td>
+  </tr>
+<% end %>
+
+<% render_circulator_row = proc do |level, id, user_type, user_id, user_name| %>
+  <%
+    options_template = level == 1 ? "##{addon_id}-circulator-options-template0" : "##{addon_id}-circulator-options-template"
+    select_data = { approver_path: gws_apis_users_path(single: true), options_template_ref: options_template }
+    if user_type != "new"
+      select_data[:default_user_type] = user_type
+      select_data[:default_user_id] = user_id
+      select_data[:default_user_name] = user_name
+    end
+  %>
+  <tr data-id="<%= id %>" data-user-type="<%= user_type %>" data-user-id="<%= user_id %>">
+    <td>
+      <%= button_tag t("ss.buttons.delete"), type: "button", name: "delete-row", class: "btn btn-delete" %>
+      <%= hidden_field_tag("item[circulations][][level]", level, id: nil) %>
+      <%= hidden_field_tag("item[circulations][][_id]", id, id: nil) %>
+    </td>
+    <td>
+      <%= ss_stimulus_tag "gws/workflow2/route_approver_select", data: select_data do %>
+        <%= select_tag "dummy-circulator", (level == 1 ? circulator_options0 : circulator_options), id: nil, class: "circulator-select" %>
+        <%= hidden_field_tag("item[circulations][][user_type]", user_type != "new" ? user_type : "", id: nil) %>
+        <%= hidden_field_tag("item[circulations][][user_id]", user_id != "new" ? user_id : "", id: nil) %>
+      <% end %>
+    </td>
+  </tr>
+<% end %>
+
+<template id="<%= addon_id %>-approver-row-template0"><% render_approver_row.call(1, nil, false, false, "new", "new", "") %></template>
+<template id="<%= addon_id %>-approver-row-template"><% render_approver_row.call("", nil, false, false, "new", "new", "") %></template>
+<template id="<%= addon_id %>-circulator-row-template0"><% render_circulator_row.call(1, nil, "new", "new", "") %></template>
+<template id="<%= addon_id %>-circulator-row-template"><% render_circulator_row.call("", nil, "new", "new", "") %></template>
+
+<dl class="see workflow_approvers">
+  <dt><%= @model.t :workflow_approvers %></dt>
+  <dd></dd>
+</dl>
+
+<% 1.upto(route_model::MAX_APPROVERS) do |level| %>
+  <%= tag.div class: "gws-workflow-route-approver-item", data: { level: level } do %>
+    <h1 class="workflow-level-header"><%= route_model.t :level, level: level %></h1>
+
+    <dl class="see required_counts">
+      <dt><%= route_model.t :required_counts %><%= route_model.tt :required_counts %></dt>
+      <dd><%= select_tag "item[required_counts][]", options_for_select(route_model.required_count_options, route_item.required_count_at(level)), id: nil %></dd>
+    </dl>
+
+    <dl class="see approver_attachment_uses">
+      <dt><%= route_model.t :approver_attachment_uses %><%= route_model.tt :approver_attachment_uses %></dt>
+      <dd><%= select_tag "item[approver_attachment_uses][]", options_for_select(route_model.approver_attachment_use_options, route_item.approver_attachment_use_at(level)), id: nil, include_blank: true %></dd>
+    </dl>
+
+    <dl class="see approvers">
+      <dt><%= route_model.t :approvers %><%= route_model.tt :approvers %></dt>
+      <dd>
+        <%= hidden_field_tag "item[approvers][]", "", class: "hidden-ids", id: nil %>
+        <% row_template = level == 1 ? "##{addon_id}-approver-row-template0" : "##{addon_id}-approver-row-template" %>
+        <%= ss_stimulus_tag "gws/workflow2/route_approver_table", data: { level: level, row_template_ref: row_template } do %>
+          <table class="index gws-workflow-grid-table" data-col="4">
+            <thead>
+            <tr>
+              <th></th>
+              <th><span><%= t("gws/workflow2.editable") %></span></th>
+              <th><span><%= t("gws/workflow2.alternatable") %></span></th>
+              <th class="name"><span><%= route_model.t :name %></span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <% route_item.approvers_at(level).each do |approver| %>
+              <%
+                user_type = approver[:user_type]
+                user_id = approver[:user_id]
+                user_name = ""
+                if user_type == "superior"
+                  user_name = t("mongoid.attributes.gws/addon/user/affair_setting.gws_superior_user_ids")
+                elsif user_type == Gws::User.name
+                  user = id_user_map[user_id]
+                  user_name = user ? gws_public_user_long_name(user.long_name) : user_id
+                elsif user_type == Gws::UserTitle.name
+                  user_name = id_title_map[user_id].try(:name).presence || user_id
+                elsif user_type == Gws::UserOccupation.name
+                  user_name = id_occupation_map[user_id].try(:name).presence || user_id
+                end
+              %>
+              <% render_approver_row.call(level, approver[:_id], approver[:editable] == 1, approver[:alternatable] == 1, user_type, user_id, user_name) %>
+            <% end %>
+            <% render_approver_row.call(level, nil, false, false, "new", "new", "") %>
+            </tbody>
+            <tfoot>
+            <tr>
+              <td><%= button_tag t("ss.buttons.add"), type: "button", name: "add-row", class: "btn btn-add" %></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            </tfoot>
+          </table>
+        <% end %>
+      </dd>
+    </dl>
+  <% end %>
+<% end %>
+
+<dl class="see workflow_circulations">
+  <dt><%= @model.t :workflow_circulations %></dt>
+  <dd></dd>
+</dl>
+
+<% 1.upto(route_model::MAX_CIRCULATIONS) do |level| %>
+  <%= tag.div class: "gws-workflow-route-circulation-item", data: { level: level } do %>
+    <h1 class="workflow-level-header"><%= t("workflow.circulation_step") %> <%= route_model.t :level, level: level %></h1>
+
+    <dl class="see circulation_attachment_uses">
+      <dt><%= route_model.t :circulation_attachment_uses %><%= route_model.tt :circulation_attachment_uses %></dt>
+      <dd><%= select_tag "item[circulation_attachment_uses][]", options_for_select(route_model.circulation_attachment_use_options, route_item.circulation_attachment_use_at(level)), id: nil, include_blank: true %></dd>
+    </dl>
+
+    <dl class="see circulations">
+      <dt><%= route_model.t :circulations %><%= route_model.tt :circulations %></dt>
+      <dd>
+        <%= hidden_field_tag "item[circulations][]", "", class: "hidden-ids", id: nil %>
+        <% row_template = level == 1 ? "##{addon_id}-circulator-row-template0" : "##{addon_id}-circulator-row-template" %>
+        <%= ss_stimulus_tag "gws/workflow2/route_approver_table", data: { level: level, row_template_ref: row_template } do %>
+          <table class="index gws-workflow-grid-table" data-col="2">
+            <thead>
+            <tr>
+              <th></th>
+              <th class="name"><span><%= route_model.t :name %></span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <% route_item.circulations_at(level).each do |circulation| %>
+              <%
+                user_type = circulation[:user_type]
+                user_id = circulation[:user_id]
+                user_name = ""
+                if user_type == "superior"
+                  user_name = t("mongoid.attributes.gws/addon/user/affair_setting.gws_superior_user_ids")
+                elsif user_type == Gws::User.name
+                  user = id_user_map[user_id]
+                  user_name = user ? gws_public_user_long_name(user.long_name) : user_id
+                elsif user_type == Gws::UserTitle.name
+                  user_name = id_title_map[user_id].try(:name).presence || user_id
+                elsif user_type == Gws::UserOccupation.name
+                  user_name = id_occupation_map[user_id].try(:name).presence || user_id
+                end
+              %>
+              <% render_circulator_row.call(level, circulation[:_id], user_type, user_id, user_name) %>
+            <% end %>
+            <% render_circulator_row.call(level, nil, "new", "new", "") %>
+            </tbody>
+            <tfoot>
+            <tr>
+              <td><%= button_tag t("ss.buttons.add"), type: "button", name: "add-row", class: "btn btn-add" %></td>
+              <td></td>
+            </tr>
+            </tfoot>
+          </table>
+        <% end %>
+      </dd>
+    </dl>
+  <% end %>
+<% end %>

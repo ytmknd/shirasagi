@@ -12,7 +12,7 @@ class Kana::DiagnosticsController < ApplicationController
   private
 
   def lazy_load_mecab
-    require "MeCab"
+    require "mecab"
   end
 
   def set_crumbs

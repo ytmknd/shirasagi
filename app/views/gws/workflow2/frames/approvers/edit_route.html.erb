@@ -1,0 +1,18 @@
+<%= form_with scope: :item, url: url_for(action: :update_route), html: { method: "put", id: "workflow-reroute-route", autocomplete: :off, data: { turbo: true } } do |f| %>
+  <section class="mod-workflow-request gws-workflow-request">
+    <%= hidden_field_tag :ref, ref, id: nil %>
+
+    <%= error_messages_for :item %>
+
+    <%= render "form_route_editor", f: f, route_item: route_edit_item %>
+
+    <dl class="see">
+      <dd>
+        <div class="buttons">
+          <%= f.button t("gws/workflow2.links.reroute_route"), class: "btn-primary" %>
+          <%= link_to t("ss.buttons.cancel"), url_for(action: :show, ref: ref), class: "btn-default" %>
+        </div>
+      </dd>
+    </dl>
+  </section>
+<% end %>

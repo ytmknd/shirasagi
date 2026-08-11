@@ -15,6 +15,7 @@ module Gws::Addon::System::MenuSetting
     define_menu_setting('daily_report', 'modules.gws/daily_report')
     define_menu_setting('attendance', 'modules.gws/attendance')
     define_menu_setting('bookmark', 'modules.gws/bookmark')
+    define_menu_setting('webmail', 'modules.webmail')
     define_menu_setting('memo', 'modules.gws/memo')
     define_menu_setting('board','modules.gws/board')
     define_menu_setting('faq', 'modules.gws/faq')

@@ -367,6 +367,8 @@ ja:
         menu_daily_report_state: 日報の表示
         menu_bookmark_label: お気に入りの表示
         menu_bookmark_state: お気に入りの表示
+        menu_webmail_label: ウェブメールの表示
+        menu_webmail_state: ウェブメールの表示
         menu_memo_label: メッセージの表示
         menu_memo_state: メッセージの表示
         menu_board_label: 掲示板の表示

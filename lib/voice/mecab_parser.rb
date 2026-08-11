@@ -31,7 +31,7 @@ class Voice::MecabParser
     mecab_param = MECAB_OPTIONS.dup
     mecab_param << %( -u "#{userdic}") if userdic.present?
 
-    require "MeCab"
+    require "mecab"
     MeCab::Tagger.new(mecab_param)
   end
 end

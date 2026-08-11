@@ -103,6 +103,11 @@
     <dl class="see workflow_approvers">
       <dt><%= @model.t :workflow_approvers %></dt>
       <dd>
+        <% if reroute_route_allowed? %>
+          <p>
+            <%= link_to t("gws/workflow2.links.reroute_route"), url_for(action: :edit_route, ref: ref), class: "btn" %>
+          </p>
+        <% end %>
         <% if @item.workflow_approvers.present? %>
           <table class="index">
             <tbody>

@@ -367,6 +367,8 @@ en:
         menu_daily_report_state: Display daily report
         menu_bookmark_label: Display favorites
         menu_bookmark_state: Display favorites
+        menu_webmail_label: Display webmail
+        menu_webmail_state: Display webmail
         menu_memo_label: Display messages
         menu_memo_state: Display messages
         menu_board_label: Display discussions
