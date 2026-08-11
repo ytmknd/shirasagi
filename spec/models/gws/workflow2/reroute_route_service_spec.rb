@@ -59,7 +59,7 @@ describe Gws::Workflow2::RerouteRouteService, type: :model, dbscope: :example do
       expect(item.workflow_required_counts).to eq [ 1, false, false, false, false ]
       expect(item.workflow_approver_attachment_uses).to eq %w(disabled enabled disabled disabled disabled)
       expect(item.workflow_circulations).to include(
-        { level: 1, user_type: Gws::User.name, user_id: user1.id, state: "pending" }
+        { level: 1, user_type: Gws::User.name, user_id: user1.id, state: "pending", comment: "" }
       )
       expect(item.workflow_current_circulation_level).to eq 0
       expect(SS::Notification.count).to eq 0
