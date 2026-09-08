@@ -1782,7 +1782,10 @@ this.Gws_Discussion_Thread = (function () {
   function Gws_Discussion_Thread() {
   }
 
-  Gws_Discussion_Thread.render = function (user) {
+  Gws_Discussion_Thread.render = function (user, opts) {
+    if (opts == null) {
+      opts = {};
+    }
     //temp file
     var appendSelectedFile = function (selected, fileId, humanizedName) {
       var span = $('<span></span>');
@@ -1795,6 +1798,7 @@ this.Gws_Discussion_Thread = (function () {
       span.attr("id", "file-" + fileId);
       a.text(humanizedName);
       a.attr("href", "/.u" + user + "/apis/temp_files/" + fileId + "/view");
+      a.attr("class", opts["linkClass"]);
       input.attr("value", fileId);
       icon.on("click", function (_e) {
         $(this).parent("span").remove();
@@ -2533,6 +2537,31 @@ Gws_Share_FolderToolbar.prototype.refreshFolder = function () {
 
   this.options.treeNavi.refresh();
 };
+this.Gws_Share_File = (function () {
+  function Gws_Share_File() {}
+
+  // チェックされたファイルの ids[] を載せた一括操作用フォームを生成する。
+  // チェックが無い場合は false を返す。
+  Gws_Share_File.buildForm = function (action, confirm) {
+    var checked = $(".list-item input:checkbox:checked").map(function () {
+      return $(this).val();
+    });
+    if (checked.length === 0) {
+      return false;
+    }
+
+    var token = $('meta[name="csrf-token"]').attr("content");
+    var form = $("<form/>", { action: action, method: "post", data: { confirm: confirm } });
+    form.append($("<input/>", { name: "authenticity_token", value: token, type: "hidden" }));
+
+    for (var i = 0, len = checked.length; i < len; i++) {
+      form.append($("<input/>", { name: "ids[]", value: checked[i], type: "hidden" }));
+    }
+    return form;
+  };
+
+  return Gws_Share_File;
+})();
 Gws_Affair_Menu = function (current, sessionKey) {
   this.current = current;
   this.sessionKey = sessionKey;
@@ -2886,6 +2915,7 @@ Gws_Affair_ShiftRecords.prototype.onClickCell = function($cell) {
   this.$toolbar.show();
   this.$toolbar.offset(offset);
 };
+
 
 
 
