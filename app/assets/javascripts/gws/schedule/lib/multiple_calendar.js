@@ -2,6 +2,8 @@ SS.ready(function() {
   function Gws_Schedule_Multiple_Calendar() {
   }
 
+  Gws_Schedule_Multiple_Calendar.controller = null;
+
   Gws_Schedule_Multiple_Calendar.renderController = function (selector, opts, init) {
     var controller, controllerWrap, params;
     if (opts == null) {
@@ -28,6 +30,7 @@ SS.ready(function() {
     var calendar = new FullCalendar.Calendar(calendarEl, params);
     calendar.render();
     calendarEl.calendar = calendar;
+    Gws_Schedule_Multiple_Calendar.controller = calendar;
 
     Gws_Schedule_Calendar.renderInitialize(selector, init);
     Gws_Schedule_Calendar.overrideAddLink(selector);
@@ -63,10 +66,10 @@ SS.ready(function() {
       init = {};
     }
     params = Gws_Schedule_Calendar.defaultParams(selector, opts);
-    if (opts['events']) {
+    if (opts['pageUrl']) {
       $.extend(true, params, Gws_Schedule_Calendar.editableParams(selector, opts));
     }
-    if (opts['events']) {
+    if (opts['pageUrl']) {
       $.extend(true, params, Gws_Schedule_Calendar.tapMenuParams(selector, opts));
     }
     for (var i in opts.eventSources) {
@@ -81,8 +84,13 @@ SS.ready(function() {
     if (init && init["view"]) {
       params["initialView"] = init["view"];
     }
+    if (Gws_Schedule_Multiple_Calendar.controller) {
+      params["initialDate"] = Gws_Schedule_Multiple_Calendar.controller.getDate();
+      params["initialView"] = Gws_Schedule_Multiple_Calendar.controller.view.type;
+    }
 
     // custom params
+    delete params.pageUrl;
     delete params.tapMenu
     delete params.useWorkload
 
@@ -106,12 +114,11 @@ SS.ready(function() {
     if (Gws_Schedule_Multiple_Calendar.onceRendered) {
       return;
     }
+    Gws_Schedule_Multiple_Calendar.onceRendered = true;
 
     $(document).on("click", function (ev) {
       $(".fc-event").not($(ev.target).closest(".fc-event")).find(".fc-popup").remove();
     });
-
-    Gws_Schedule_Multiple_Calendar.onceRendered = true;
   };
 
   Gws_Schedule_Multiple_Calendar.defaultParams = function (_selector, _opts) {
@@ -145,16 +152,46 @@ SS.ready(function() {
       datesSet: function(info) {
         var container = document.querySelector('.calendar-multiple-container')
         container.dataset.viewType = info.view.type;
-      },
 
-      // eventAfterAllRender
-      // datesSet: function(info) {
-      //   var view = info.view;
-      //   if (view.type === 'dayGridWeek') {
-      //     return $(info.el).find(".fc-body").hide();
-      //   }
-      // }
+        Gws_Schedule_Multiple_Calendar.makeTopScrollbar();
+        Gws_Schedule_Multiple_Calendar.setTopScrollbar();
+      },
     };
+  };
+
+  Gws_Schedule_Multiple_Calendar.setTopScrollbar = function () {
+    const container = document.querySelector('.calendar-multiple-container')
+    const scrollbar = document.querySelector('.calendar-multiple-top-scrollbar');
+
+    const viewType = container.dataset.viewType;
+    scrollbar.style.display = (viewType === 'timeGridDay') ? '' : 'none';
+
+    // スクロール幅を合わせる, スクロール位置を合わせる
+    $scrollbar = $(scrollbar);
+    $scrollbar.find('.calendar-multiple-top-scrollbar__inner').width(container.scrollWidth);
+    $scrollbar.scrollLeft($(container).scrollLeft());
+  };
+
+  Gws_Schedule_Multiple_Calendar.makeTopScrollbar = function () {
+    const container = document.querySelector('.calendar-multiple-container')
+    const scrollbar = document.querySelector('.calendar-multiple-top-scrollbar');
+    if (scrollbar) return;
+
+    const $container = $(container);
+    const $scrollbar = $(
+      '<div class="calendar-multiple-top-scrollbar">' +
+        '<div class="calendar-multiple-top-scrollbar__inner"></div>' +
+      '</div>'
+    );
+    $scrollbar.insertBefore($container);
+
+    // 上部→下部, 下部→上部
+    $scrollbar.on('scroll', () => $container.scrollLeft($scrollbar.scrollLeft()));
+    $container.on('scroll', () => $scrollbar.scrollLeft($container.scrollLeft()));
+
+    $(window).on('resize', function() {
+      Gws_Schedule_Multiple_Calendar.setTopScrollbar();
+    });
   };
 
   Gws_Schedule_Multiple_Calendar.contentParams = function (selector, _opts) {
@@ -172,26 +209,8 @@ SS.ready(function() {
           delete target.dataset.resourceError;
           return target.prepend($('<span />', { class: "fc-loading" }).text(i18next.t("gws/schedule.errors.resource_error"))[0]);
         }
-
         if (!isLoading) {
           requestAnimationFrame(function() {
-            var attendance, todo;
-            todo = $('.fc .fc-withTodo-button');
-            if (todo.length) {
-              if (todo.hasClass('fc-state-active')) {
-                $('.fc .fc-event-todo').show();
-              } else {
-                $('.fc .fc-event-todo').hide();
-              }
-            }
-            attendance = $('.fc .fc-withAbsence-button');
-            if (attendance.length) {
-              if (attendance.hasClass('fc-state-active')) {
-                $('.fc .fc-event-user-attendance-absence').removeClass('hide');
-              } else {
-                $('.fc .fc-event-user-attendance-absence').addClass('hide');
-              }
-            }
             $(window).trigger('resize');
           });
         }
@@ -201,6 +220,7 @@ SS.ready(function() {
         var el = arg.el;
         var start = moment(event.start)
 
+        el.title = event.title;
         el.style.color = event.textColor;
 
         if (el.className.includes('fc-event-range')) {
@@ -225,16 +245,30 @@ SS.ready(function() {
         if (event.extendedProps.category) {
           var categorySpan = $('<span class="fc-category"></span>').append(event.extendedProps.category);
           el.querySelector('.fc-event-title').prepend(categorySpan[0]);
+          el.title = `${event.extendedProps.category} | ${el.title}`;
         }
         if (event.extendedProps.facility) {
           var facilitySpan = $('<span class="fc-facility"></span>').append(event.extendedProps.facility);
           el.querySelector('.fc-event-title').append(facilitySpan[0]);
+          el.title += ` | ${event.extendedProps.facility}`;
         }
-
         if (el.className.includes('fc-event-work')) {
           el.querySelector(".fc-date")?.remove();
           el.querySelector(".fc-resizer")?.remove();
           el.classList.remove("fc-resizable");
+        }
+
+        var todo = document.querySelector('.fc .fc-withTodo-button');
+        if (todo) {
+          if (el.classList.contains('fc-event-todo')) {
+            el.classList.toggle('hide', !todo.classList.contains('fc-state-active'))
+          }
+        }
+        var attendance = document.querySelector('.fc .fc-withAbsence-button');
+        if (attendance) {
+          if (el.classList.contains('fc-event-user-attendance-absence')) {
+            el.classList.toggle('hide', !attendance.classList.contains('fc-state-active'))
+          }
         }
       }
     };

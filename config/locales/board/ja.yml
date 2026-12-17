@@ -91,11 +91,6 @@ ja:
       board/map_point: 地図
       board/anpi_list: リスト表示
 
-  cms:
-    nodes:
-      board/post: 掲示板
-      board/anpi_post: 安否掲示板
-
   cms_role:
     read_board_posts: 投稿の閲覧
     edit_board_posts: 投稿の編集
@@ -106,9 +101,10 @@ ja:
 
   mongoid:
     models:
-      board/node/board: 掲示板
       board/post: 掲示板投稿
       board/anpi_post: 安否確認投稿
+      board/node/post: 掲示板
+      board/node/anpi_post: 安否掲示板
 
     attributes:
       cms/addon/captcha:

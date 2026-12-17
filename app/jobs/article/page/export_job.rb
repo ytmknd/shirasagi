@@ -3,6 +3,14 @@
 class Article::Page::ExportJob < Cms::ApplicationJob
   include SS::CsvExportBase
 
+  queue_as do
+    if SS::Lgwan.web?
+      :external
+    else
+      :default
+    end
+  end
+
   private
 
   def csv_encoding
@@ -33,7 +41,7 @@ class Article::Page::ExportJob < Cms::ApplicationJob
       criteria = criteria.exists(form_id: false)
     end
 
-    Cms::PageExporter.new(mode: "article", site: site, truncate: truncate, criteria: criteria)
+    Cms::PageExporter.new(mode: "article", site: site, truncate: truncate, criteria: criteria, form: form)
   end
 
   def notification_subject

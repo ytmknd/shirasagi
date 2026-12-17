@@ -754,8 +754,8 @@ ja:
         disabled: 本文に含めない
         include: 本文に含める
       description_setting:
-        description_setting_manual: 手動
-        description_setting_auto: 自動的に本文と連動
+        auto: 自動的に本文と連動
+        manual: 手動
       site_search_type:
         page: ウェブページ
         file: 添付ファイル
@@ -834,50 +834,6 @@ ja:
       default_upper_text:
         - "次のページの公開期限が切れています。"
         - "確認の上、対応をお願いいたします。"
-  #cms:
-    nodes:
-      cms/node: フォルダーリスト
-      cms/page: ページリスト
-      cms/import_node: 取り込みページ
-      cms/archive: アーカイブ
-      cms/photo_album: 写真一覧
-      cms/group_page: グループ別ページリスト
-      cms/site_search: サイト内検索
-      cms/line_hub: "LINE HUB"
-      cms/form_search: 定型フォーム絞込
-    parts:
-      cms/free: HTML記述
-      cms/node: フォルダーリスト（旧）
-      cms/node2: フォルダーリスト
-      cms/page: ページリスト
-      cms/tabs: 新着タブ
-      cms/crumb: パンくずリスト
-      cms/sns_share: SNSシェアボタン
-      cms/calendar_nav: アーカイブナビ(カレンダー)
-      cms/monthly_nav: アーカイブナビ（月次）
-      cms/site_search_history: サイト内検索(検索履歴)
-      cms/history_list: 閲覧履歴
-      cms/site_search_keyword: サイト内検索(注目ワード)
-      cms/print: 印刷
-      cms/clipboard_copy: クリップボードへコピー
-      cms/form_search: 定型フォーム絞込検索
-    columns:
-      cms/text_field: 一行入力
-      cms/date_field: 日付入力
-      cms/url_field: URL入力
-      cms/url_field2: URL入力
-      cms/text_area: 複数行入力
-      cms/select: ドロップダウン
-      cms/radio_button: ラジオボタン
-      cms/check_box: チェックボックス
-      cms/file_upload: ファイルアップロード
-      cms/multiple_files_upload: 複数ファイルアップロード
-      cms/headline: 見出し入力
-      cms/list: リスト入力
-      cms/youtube: YouTube埋め込み
-      cms/free: 自由入力
-      cms/table: 表
-      cms/select_page: ページ選択
     cms/michecker:
       start: miChecker を実行し結果を確認する
       loading: プレビューをロード中です
@@ -920,6 +876,9 @@ ja:
       start: miChecker による検証を開始します。
       success: miChecker による検証が完了しました。
       failed: miChecker による検証が失敗しました。
+    generation_report:
+      history: 書き出し性能履歴
+      aggregation: 書き出し性能履歴の集計結果
 
   cms/check_links:
     run: 実行
@@ -1164,18 +1123,32 @@ ja:
       cms/node: フォルダー
       cms/node/node: フォルダーリスト
       cms/node/page: ページリスト
+      cms/node/import_node: 取り込みページ
+      cms/node/archive: アーカイブ
+      cms/node/photo_album: 写真一覧
       cms/node/group_page: グループ別ページリスト
+      cms/node/site_search: サイト内検索
+      cms/node/line_hub: "LINE HUB"
+      cms/node/form_search: 定型フォーム絞込
       cms/page: ページ
       cms/part: パーツ
       cms/part/free: HTML記述
-      cms/part/node: フォルダーリスト
+      cms/part/node: フォルダーリスト（旧）
+      cms/part/node2: フォルダーリスト
       cms/part/page: ページリスト
       cms/part/tabs: 新着タブ
       cms/part/crumb: パンくずリスト
+      cms/part/sns_share: SNSシェアボタン
+      cms/part/calendar_nav: アーカイブナビ(カレンダー)
+      cms/part/monthly_nav: アーカイブナビ（月次）
+      cms/part/site_search_history: サイト内検索(検索履歴)
       cms/part/history_list: 閲覧履歴
+      cms/part/site_search_keyword: サイト内検索(注目ワード)
+      cms/part/print: 印刷
+      cms/part/clipboard_copy: クリップボードへコピー
+      cms/part/form_search: 定型フォーム絞込検索
       cms/layout: レイアウト
       cms/body_layout: レイアウト
-      cms/workflow/route: 承認経路
       cms/role: ロール
       cms/editor_template: テンプレート
       cms/theme_template: Theme切り替え
@@ -1210,13 +1183,11 @@ ja:
       cms/column/table: 表
       cms/column/select_page: ページ選択
       cms/michecker/result: miChecker結果
-      cms/michecker_task: miCheckerタスク
       cms/check_links/error/base: エラー情報
       cms/api_token: 連携用APIトークン
       cms/generation_report/title: 書き出し性能レポート
-      cms/generation_report/history: 書き出し性能履歴
-      cms/generation_report/aggregation: 書き出し性能履歴の集計結果
       cms/source_cleaner_template: ソースクリーニング
+      cms/line/statistic: 統計情報
     errors:
       models:
         cms/content:
@@ -1414,6 +1385,7 @@ ja:
         no_items_display_state: ページ未検出時表示
         substitute_html: 代替HTML
       cms/addon/thumb:
+        thumb: サムネイル画像
         thumb_id: サムネイル画像
       cms/addon/parent_crumb:
         parent_crumb: パンくず
@@ -1676,6 +1648,7 @@ ja:
       cms/column/value/file_upload:
         html_tag: HTMLタグ
         html_additional_attr: HTML追加属性
+        file: ファイル
         file_id: ファイル
         file_name: ファイル名
         file_label: リンクテキスト・代替テキスト
@@ -1683,6 +1656,7 @@ ja:
         text: 動画の内容説明
         link_url: URL
       cms/column/value/multiple_files_upload:
+        files: ファイル
         file_ids: ファイル
         file_labels: リンクテキスト・代替テキスト
         header: 説明文
@@ -1722,10 +1696,13 @@ ja:
         auto_width: 画面幅に合わせる
       cms/column/value/free:
         value: テキスト
+        files: ファイル
+        file_ids: ファイル
       cms/column/value/table:
         value: 表
       cms/column/value/select_page:
         value: 選択肢
+        page: 選択肢
         page_id: 選択肢
       cms/addon/redirect_link:
         redirect_link: リダイレクトURL
@@ -2085,10 +2062,10 @@ ja:
       form_db_column_not_found: "%{column}が見つかりません。 (%{summary})"
       form_db_same_file: 前回のファイルと同一のため、インポートを終了します。
       forn_db_invalid_primary_key: 主キーのカラムを正しく設定してください。
+      form_check_failed_to_connect: 内容チェックに失敗しました。次のURLに接続できません。
       link_check_success: "[成功]"
       link_check_failure: "[失敗]"
       link_check_failed_to_connect: リンクチェックに失敗しました。次のURLに接続できません。
-      form_check_failed_to_connect: 内容チェックに失敗しました。次のURLに接続できません。
       link_check_failed_invalid_link: リンクが不正な形式です。
       link_check_failed_certificate_verify_failed: リンク先のSSL証明書の検証に失敗しました。
       link_check_failed_timeout: リンク先がタイムアウトしました。
@@ -2096,6 +2073,8 @@ ja:
       link_check_failed_not_found: リンク先の内容を取得できませんでした。
       link_check_failed_redirection: リンク先のリダイレクトが多すぎる為、内容を取得できませんでした。
       link_check_failed_cyclic_redirection: リンク先のリダイレクトが循環しています。
+      link_check_failed_ignored: リンク先は除外対象です。
+      link_check_failed_ssrf: "リンク先は無効です。" # SSRF検出時に正直すぎるメッセージは危険。汎用的・抽象的なエラーを応答する
       mobile_size_check_success: 成功
       mobile_size_check_failure: 失敗
       mobile_size_check_disable: モバイルサイズが設定されていません。
@@ -2112,6 +2091,7 @@ ja:
       invalid_date_format: 日付の表記は○年○月○日としてください。
       invalid_adjacent_a: 隣接する同じリンクを一つのリンクにまとめてください。
       check_interword_space: 単語の文字間のスペースを確認してください。
+      check_link_text: リンクのテキストを確認してください。
       link_text_too_short: リンクテキストは%{count}文字以上にしてください。
       alt_too_short: 代替テキストは%{count}文字以上にしてください。
       title_too_short: タイトルは%{count}文字以上にしてください。
@@ -2168,6 +2148,8 @@ ja:
           - 一つのリンク(A)にマークアップしてください。
         check_interword_space:
           - 単語の文字間に不要なスペースが含まれている場合は削除してください。
+        check_link_text:
+          - リンク内のテキストは遷移先を表すものを設定してください。
         check_embedded_media:
           - 動画や音声には説明テキストが必要です。
         set_iframe_title:

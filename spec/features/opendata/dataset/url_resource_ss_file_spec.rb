@@ -10,24 +10,38 @@ describe "opendata_url_resource", type: :feature, dbscope: :example, js: true do
   let(:csv_path2) { Rails.root.join("spec", "fixtures", "opendata", "shift_jis-2.csv").to_s }
   let(:name) { "name-#{unique_id}" }
   let(:filename) { "file-#{unique_id}.csv" }
-  let(:original_url) { "http://#{unique_domain}/#{filename}" }
+  let(:original_url) { "https://#{unique_domain}/#{filename}" }
   let(:text) { "text-#{unique_id}" }
   let(:now) { Time.zone.now.beginning_of_hour }
 
-  def download_url_resource(path = nil)
-    clear_downloads
+  before do
+    @save_ssrf_resolver = Opendata.ssrf_resolver
+    Opendata.ssrf_resolver = ->(_hostname) { [ "10.11.102.8" ] }
 
+    @net_connect_allowed = WebMock.net_connect_allowed?
+    WebMock.disable_net_connect!(allow_localhost: true)
+    WebMock.reset!
+  end
+
+  after do
+    WebMock.reset!
+    WebMock.allow_net_connect! if @net_connect_allowed
+
+    Opendata.ssrf_resolver = @save_ssrf_resolver
+  end
+
+  def download_url_resource(path = nil)
     visit opendata_dataset_path(site: site, cid: node, id: dataset)
     within "#addon-opendata-agents-addons-url_resource" do
       click_button I18n.t("opendata.manage_url_resources")
     end
-    click_on name
-    click_on ::File.basename(filename)
 
-    wait_for_download
+    wait_for_download("file", extname: ".csv") do
+      click_on name
+      click_on ::File.basename(filename)
+    end
 
-    path ||= csv_path
-    expect(::File.binread(downloads.first)).to eq ::File.binread(path)
+    expect(::File.binread(downloaded_path)).to eq ::File.binread(path || csv_path)
   end
 
   def visit_url_resource

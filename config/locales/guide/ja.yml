@@ -86,23 +86,12 @@ ja:
       guide/genre: ジャンル
       guide/guide_list: リスト表示
 
-  cms:
-    nodes:
-      guide/guide: 目的別ガイド
-    parts:
-      guide/node: 目的別ガイドリスト
-
   mongoid:
     models:
-      guide/column: 質問項目
       guide/procedure: 手続き
       guide/question: 質問
+      guide/node/guide: 目的別ガイド
     attributes:
-      guide/column:
-        select_options_id: 選択肢識別子
-        name: タイトル
-        order: 並び順
-        question_id: 質問
       guide/procedure:
         name: 表示名
         id_name: 管理名

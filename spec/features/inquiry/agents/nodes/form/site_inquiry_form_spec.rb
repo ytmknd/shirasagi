@@ -58,7 +58,7 @@ describe "inquiry_form", type: :feature, dbscope: :example, js: true do
         click_button I18n.t('inquiry.confirm')
       end
 
-      within 'div.inquiry-form' do
+      within 'div.inquiry-form.confirm' do
         within 'div.columns' do
           expect(find("[name='item[1]']")['value']).to eq name
         end
@@ -66,6 +66,7 @@ describe "inquiry_form", type: :feature, dbscope: :example, js: true do
           click_button I18n.t('inquiry.submit')
         end
       end
+      expect(page).to have_css(".inquiry-sent", text: Nokogiri::HTML.fragment(inquiry_form.inquiry_sent_html).text)
 
       expect(Inquiry::Answer.site(site).count).to eq 1
       answer = Inquiry::Answer.first
@@ -110,7 +111,7 @@ describe "inquiry_form", type: :feature, dbscope: :example, js: true do
         click_button I18n.t('inquiry.confirm')
       end
 
-      within 'div.inquiry-form' do
+      within 'div.inquiry-form.confirm' do
         within 'div.columns' do
           expect(find("[name='item[1]']")['value']).to eq name
         end

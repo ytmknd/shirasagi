@@ -20,6 +20,7 @@ module Opendata::Resource::Model
     belongs_to_file :tsv
 
     validates :name, presence: true
+    validates :source_url, url: { allow_blank: true }
     validates :license_id, presence: true
 
     scope :and_public, -> { where state: "public" }
@@ -83,16 +84,19 @@ module Opendata::Resource::Model
 
   module ClassMethods
     def format_options
-      %w(AVI BMP CSV DOC DOCX DOT GIF HTML JPG LZH MOV MP3 MPG ODS
-         ODT OTS OTT PDF PNG PPT PPTX RAR RTF RDF TAR TGZ TTL TXT WAV XLS XLT XLSX XML ZIP)
+      SS.config.opendata.available_resource_formats
     end
 
     def search(params)
       criteria = self.where({})
       return criteria if params.blank?
 
-      criteria = criteria.where(name: /#{params[:keyword]}/) if params[:keyword].present?
-      criteria = criteria.where(format: params[:format].upcase) if params[:format].present?
+      if params[:keyword].present?
+        criteria = criteria.keyword_in params[:keyword], :name
+      end
+      if params[:format].present?
+        criteria = criteria.where(format: params[:format].upcase)
+      end
 
       criteria
     end

@@ -19,6 +19,7 @@ class Board::Post
   validates :poster, presence: true
   validates :email, email: true
   validates :poster_url, url: true
+  validate :encode_poster_url
   validates :node_id, presence: true
 
   validate :validate_text, if: -> { node.text_size_limit != 0 }
@@ -40,9 +41,9 @@ class Board::Post
 
   def validate_banned_words
     cur_node.banned_words.each do |word|
-      errors.add :name, :invalid_word, word: word if name.match?(/#{word}/)
-      errors.add :text, :invalid_word, word: word if text.match?(/#{word}/)
-      errors.add :poster, :invalid_word, word: word if poster.match?(/#{word}/)
+      errors.add :name, :invalid_word, word: word if name.present? && name.include?(word)
+      errors.add :text, :invalid_word, word: word if text.present? && text.include?(word)
+      errors.add :poster, :invalid_word, word: word if poster.present? && poster.include?(word)
     end
   end
 
@@ -74,5 +75,16 @@ class Board::Post
         end
       end
     end
+  end
+
+  private
+
+  def encode_poster_url
+    return if errors[:poster_url].present?
+    return unless poster_url_changed?
+    self.poster_url = SS.follow_up_url_encode!(poster_url)
+  rescue => e
+    Rails.logger.info { "#{e.class} (#{e.message}):\n  #{e.backtrace.join("\n  ")}" }
+    errors.add :poster_url, :url
   end
 end

@@ -7,9 +7,6 @@ ja:
       start: 再生
       stop: 停止
     options:
-      link_target:
-        self: 同じタブで表示
-        blank: 別のタブで表示
       autoplay:
         disabled: 自動再生しない
         enabled: 自動再生する（手動で開始）
@@ -31,13 +28,6 @@ ja:
       key_visual/page_list: リスト表示
       key_visual/swiper_setting: スライド設定
 
-  cms:
-    nodes:
-      key_visual/image: 画像管理
-    parts:
-      key_visual/slide: スライドショー（非推奨）
-      key_visual/swiper_slide: スライドショー（Swiper）
-
   cms_role:
     read_other_key_visual_images: 画像の閲覧（全て）
     read_private_key_visual_images: 画像の閲覧（所有）
@@ -49,6 +39,9 @@ ja:
   mongoid:
     models:
       key_visual/image: キービジュアル画像
+      key_visual/node/image: 画像管理
+      key_visual/part/slide: スライドショー（非推奨）
+      key_visual/part/swiper_slide: スライドショー（Swiper）
     attributes:
       key_visual/addon/page_list:
         link_action: リンク動作

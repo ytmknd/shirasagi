@@ -15,14 +15,6 @@ ja:
         add: データ追加
         update: データ更新
 
-  cms:
-    nodes:
-      ckan/page: 新着
-    parts:
-      ckan/status: 件数
-      ckan/page: ページリスト
-      ckan/reference: 参照（ハーベスト）
-
   modules:
     ckan: CKAN
     addons:
@@ -31,6 +23,11 @@ ja:
       ckan/reference: 参照（ハーベスト）
 
   mongoid:
+    models:
+      ckan/node/page: 新着
+      ckan/part/status: 件数
+      ckan/part/page: ページリスト
+      ckan/part/reference: 参照（ハーベスト）
     attributes:
       ckan/node/page:
         ckan_url: URL

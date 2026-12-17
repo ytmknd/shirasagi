@@ -78,6 +78,8 @@ ja:
       notify_message: "ダウンロードの準備が完了しました。\n下記のURLからダウンロードしてください。\n\n%{link}"
       start_message: "エクスポート処理を開始しました。"
       export_message: "登録されている全データセットをエクスポートします。\nエクスポートを押下すると、エクスポート処理が完了次第、実行したユーザー宛に通知が送られ、データをダウンロードできます。"
+    export_datasets: エクスポート
+    import_datasets: インポート
     notify_update_plan:
       subject: 更新予定のデータセット
     reports:
@@ -174,6 +176,7 @@ ja:
     crawl_update_name:
       none: 手動
       auto: 自動
+    crawl: クローリング
 
     confirm:
       build_csv2rdf: "RDF 変換処理を開始します。よろしいですか？"
@@ -512,42 +515,6 @@ ja:
       opendata/metadata/node_setting: メタデータ設定
       opendata/profile_setting: プロフィール設定
 
-  cms:
-    nodes:
-      opendata/category: 分野
-      opendata/estat_category: eStat分野
-      opendata/area: 地域
-      opendata/dataset: データセット
-      opendata/dataset_category: データセット分野
-      opendata/dataset_estat_category: データセットeStat分野
-      opendata/dataset_area: データセット地域
-      opendata/search_dataset_group: データセットグループ検索
-      opendata/search_dataset: データセット検索
-      opendata/dataset_map: データセット地図
-      opendata/dataset_graph: データセットグラフ
-      opendata/sparql: SPARQL
-      opendata/api: API
-      opendata/app: アプリ
-      opendata/app_category: アプリ分野
-      opendata/search_app: アプリ検索
-      opendata/idea: アイデアボックス
-      opendata/idea_category: アイデア分野
-      opendata/search_idea: アイデア検索
-      opendata/mypage: マイページ
-      opendata/member: メンバー
-      opendata/my_profile: マイプロフィール
-      opendata/my_dataset: マイデータセット
-      opendata/my_favorite_dataset: マイリストデータセット
-      opendata/my_app: マイアプリ
-      opendata/my_idea: マイアイデア
-    parts:
-      opendata/mypage_login: ログイン
-      opendata/dataset: データセット
-      opendata/dataset_group: データセットグループ
-      opendata/dataset_counter: データセットカウンター
-      opendata/app: アプリ
-      opendata/idea: アイデア
-
   cms_role:
     read_other_opendata_datasets: データセットの閲覧（全て）
     read_private_opendata_datasets: データセットの閲覧（所有）
@@ -643,18 +610,47 @@ ja:
       opendata/license: ライセンス
       opendata/dataset_group: データセットグループ
       opendata/dataset: データセット
-      opendata/crawl: クローリング
       opendata/app: アプリ
       opendata/idea: アイデア
       opendata/idea_comment: コメント
       opendata/csv2rdf_setting: RDF変換設定
       opendata/member_notice: 会員通知
-      opendata/resources: リソース
-      opendata/export_datasets: エクスポート
-      opendata/import_datasets: インポート
-      opendata/dataset_importer: インポート
+      opendata/resource: リソース
+      opendata/url_resource: クローリング
       opendata/resource_download_history: リソースダンロード履歴
       opendata/resource_download_report: リソースダンロード数集計結果
+      opendata/node/category: 分野
+      opendata/node/estat_category: eStat分野
+      opendata/node/area: 地域
+      opendata/node/dataset: データセット
+      opendata/node/dataset_category: データセット分野
+      opendata/node/dataset_estat_category: データセットeStat分野
+      opendata/node/dataset_area: データセット地域
+      opendata/node/search_dataset_group: データセットグループ検索
+      opendata/node/search_dataset: データセット検索
+      opendata/node/dataset_map: データセット地図
+      opendata/node/dataset_graph: データセットグラフ
+      opendata/node/sparql: SPARQL
+      opendata/node/api: API
+      opendata/node/app: アプリ
+      opendata/node/app_category: アプリ分野
+      opendata/node/search_app: アプリ検索
+      opendata/node/idea: アイデアボックス
+      opendata/node/idea_category: アイデア分野
+      opendata/node/search_idea: アイデア検索
+      opendata/node/mypage: マイページ
+      opendata/node/member: メンバー
+      opendata/node/my_profile: マイプロフィール
+      opendata/node/my_dataset: マイデータセット
+      opendata/node/my_favorite_dataset: マイリストデータセット
+      opendata/node/my_app: マイアプリ
+      opendata/node/my_idea: マイアイデア
+      opendata/part/mypage_login: ログイン
+      opendata/part/dataset: データセット
+      opendata/part/dataset_group: データセットグループ
+      opendata/part/dataset_counter: データセットカウンター
+      opendata/part/app: アプリ
+      opendata/part/idea: アイデア
     attributes:
       opendata/addon/category:
         category_ids: 分野
@@ -1024,7 +1020,6 @@ ja:
   activemodel:
     models:
       opendata/dataset_download_report: ダウンロードレポート
-      opendata/dataset_importer: インポート
       opendata/dataset_preview_report: プレビューレポート
       opendata/dataset_access_report: アクセスレポート
     attributes:
@@ -1036,8 +1031,6 @@ ja:
         day: 日
         month: 月
         year: 年
-      opendata/dataset_importer:
-        in_file: ファイル
       opendata/dataset_preview_report:
         period: 期間
         type: 単位

@@ -27,15 +27,15 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         end
       end
 
-      wait_for_event_fired "turbo:frame-load" do
-        within_dialog do
-          within "form#item-form" do
-            click_on I18n.t("ss.links.download")
+      wait_for_download("article_pages", extname: ".csv") do
+        wait_for_event_fired "turbo:frame-load" do
+          within_dialog do
+            within "form#item-form" do
+              click_on I18n.t("ss.links.download")
+            end
           end
         end
       end
-
-      wait_for_download
 
       expect(Job::Log.count).to eq 1
       Job::Log.all.each do |log|
@@ -46,7 +46,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(Cms::FileGenTask.all.site(site).count).to eq 1
       task = Cms::FileGenTask.all.site(site).first
       expect(task.job_id).to be_present
+      expect(task.name).to start_with("article_pages_download_")
       expect(task.file_basename).to eq "article_pages"
+      expect(task.file_format).to eq "csv"
+      expect(task.params).to include("encoding" => "UTF-8", "form_id" => "-1", "truncate" => "yes")
       expect(File.size(task.generated_file_path)).to be > 0
 
       expect(SS::Notification.all.count).to eq 1
@@ -69,7 +72,7 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(notification.reply_item_id).to be_blank
 
       # チェックはダウンロードに影響しない
-      SS::Csv.open(downloads.first) do |csv|
+      SS::Csv.open(downloaded_path) do |csv|
         csv_table = csv.read
         expect(csv_table.length).to eq 2
         # updated_desc order
@@ -90,15 +93,15 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         end
       end
 
-      wait_for_event_fired "turbo:frame-load" do
-        within_dialog do
-          within "form#item-form" do
-            click_on I18n.t("ss.links.download")
+      wait_for_download("article_pages", extname: ".csv") do
+        wait_for_event_fired "turbo:frame-load" do
+          within_dialog do
+            within "form#item-form" do
+              click_on I18n.t("ss.links.download")
+            end
           end
         end
       end
-
-      wait_for_download
 
       expect(Job::Log.count).to eq 1
       Job::Log.all.each do |log|
@@ -109,7 +112,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(Cms::FileGenTask.all.site(site).count).to eq 1
       task = Cms::FileGenTask.all.site(site).first
       expect(task.job_id).to be_present
+      expect(task.name).to start_with("article_pages_download_")
       expect(task.file_basename).to eq "article_pages"
+      expect(task.file_format).to eq "csv"
+      expect(task.params).to include("encoding" => "UTF-8", "form_id" => "-1", "truncate" => "yes")
       expect(File.size(task.generated_file_path)).to be > 0
 
       expect(SS::Notification.all.count).to eq 1
@@ -131,7 +137,7 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(notification.reply_model).to be_blank
       expect(notification.reply_item_id).to be_blank
 
-      SS::Csv.open(downloads.first) do |csv|
+      SS::Csv.open(downloaded_path) do |csv|
         csv_table = csv.read
         expect(csv_table.length).to eq 2
         # updated_desc order
@@ -152,16 +158,16 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         end
       end
 
-      wait_for_event_fired "turbo:frame-load" do
-        within_dialog do
-          within "form#item-form" do
-            choose I18n.t("ss.options.csv_encoding.UTF-8")
-            click_on I18n.t("ss.links.download")
+      wait_for_download("article_pages", extname: ".csv") do
+        wait_for_event_fired "turbo:frame-load" do
+          within_dialog do
+            within "form#item-form" do
+              choose I18n.t("ss.options.csv_encoding.UTF-8")
+              click_on I18n.t("ss.links.download")
+            end
           end
         end
       end
-
-      wait_for_download
 
       expect(Job::Log.count).to eq 1
       Job::Log.all.each do |log|
@@ -172,7 +178,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(Cms::FileGenTask.all.site(site).count).to eq 1
       task = Cms::FileGenTask.all.site(site).first
       expect(task.job_id).to be_present
+      expect(task.name).to start_with("article_pages_download_")
       expect(task.file_basename).to eq "article_pages"
+      expect(task.file_format).to eq "csv"
+      expect(task.params).to include("encoding" => "UTF-8", "form_id" => "-1", "truncate" => "yes")
       expect(File.size(task.generated_file_path)).to be > 0
 
       expect(SS::Notification.all.count).to eq 1
@@ -194,8 +203,8 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(notification.reply_model).to be_blank
       expect(notification.reply_item_id).to be_blank
 
-      expect(SS::Csv.detect_encoding(downloads.first)).to eq Encoding::UTF_8
-      SS::Csv.open(downloads.first) do |csv|
+      expect(SS::Csv.detect_encoding(downloaded_path)).to eq Encoding::UTF_8
+      SS::Csv.open(downloaded_path) do |csv|
         csv_table = csv.read
         expect(csv_table.length).to eq 2
         # updated_desc order
@@ -216,16 +225,16 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         end
       end
 
-      wait_for_event_fired "turbo:frame-load" do
-        within_dialog do
-          within "form#item-form" do
-            choose I18n.t("ss.options.csv_encoding.Shift_JIS")
-            click_on I18n.t("ss.links.download")
+      wait_for_download("article_pages", extname: ".csv") do
+        wait_for_event_fired "turbo:frame-load" do
+          within_dialog do
+            within "form#item-form" do
+              choose I18n.t("ss.options.csv_encoding.Shift_JIS")
+              click_on I18n.t("ss.links.download")
+            end
           end
         end
       end
-
-      wait_for_download
 
       expect(Job::Log.count).to eq 1
       Job::Log.all.each do |log|
@@ -236,7 +245,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(Cms::FileGenTask.all.site(site).count).to eq 1
       task = Cms::FileGenTask.all.site(site).first
       expect(task.job_id).to be_present
+      expect(task.name).to start_with("article_pages_download_")
       expect(task.file_basename).to eq "article_pages"
+      expect(task.file_format).to eq "csv"
+      expect(task.params).to include("encoding" => "Shift_JIS", "form_id" => "-1", "truncate" => "yes")
       expect(File.size(task.generated_file_path)).to be > 0
 
       expect(SS::Notification.all.count).to eq 1
@@ -258,8 +270,8 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
       expect(notification.reply_model).to be_blank
       expect(notification.reply_item_id).to be_blank
 
-      expect(SS::Csv.detect_encoding(downloads.first)).to eq Encoding::CP932
-      SS::Csv.open(downloads.first) do |csv|
+      expect(SS::Csv.detect_encoding(downloaded_path)).to eq Encoding::CP932
+      SS::Csv.open(downloaded_path) do |csv|
         csv_table = csv.read
         expect(csv_table.length).to eq 2
         # updated_desc order
@@ -296,16 +308,16 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
           end
         end
 
-        wait_for_event_fired "turbo:frame-load" do
-          within_dialog do
-            within "form#item-form" do
-              check I18n.t("ss.truncate_long_csv_value")
-              click_on I18n.t("ss.links.download")
+        wait_for_download("article_pages", extname: ".csv") do
+          wait_for_event_fired "turbo:frame-load" do
+            within_dialog do
+              within "form#item-form" do
+                check I18n.t("ss.truncate_long_csv_value")
+                click_on I18n.t("ss.links.download")
+              end
             end
           end
         end
-
-        wait_for_download
 
         expect(Job::Log.count).to eq 1
         Job::Log.all.each do |log|
@@ -316,7 +328,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         expect(Cms::FileGenTask.all.site(site).count).to eq 1
         task = Cms::FileGenTask.all.site(site).first
         expect(task.job_id).to be_present
+        expect(task.name).to start_with("article_pages_download_")
         expect(task.file_basename).to eq "article_pages"
+        expect(task.file_format).to eq "csv"
+        expect(task.params).to include("encoding" => "UTF-8", "form_id" => "-1", "truncate" => "yes")
         expect(File.size(task.generated_file_path)).to be > 0
 
         expect(SS::Notification.all.count).to eq 1
@@ -338,7 +353,7 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         expect(notification.reply_model).to be_blank
         expect(notification.reply_item_id).to be_blank
 
-        SS::Csv.open(downloads.first) do |csv|
+        SS::Csv.open(downloaded_path) do |csv|
           csv_table = csv.read
           expect(csv_table.length).to eq 2
           # updated_desc order
@@ -387,16 +402,16 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
           end
         end
 
-        wait_for_event_fired "turbo:frame-load" do
-          within_dialog do
-            within "form#item-form" do
-              uncheck I18n.t("ss.truncate_long_csv_value")
-              click_on I18n.t("ss.links.download")
+        wait_for_download("article_pages", extname: ".csv") do
+          wait_for_event_fired "turbo:frame-load" do
+            within_dialog do
+              within "form#item-form" do
+                uncheck I18n.t("ss.truncate_long_csv_value")
+                click_on I18n.t("ss.links.download")
+              end
             end
           end
         end
-
-        wait_for_download
 
         expect(Job::Log.count).to eq 1
         Job::Log.all.each do |log|
@@ -407,7 +422,10 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         expect(Cms::FileGenTask.all.site(site).count).to eq 1
         task = Cms::FileGenTask.all.site(site).first
         expect(task.job_id).to be_present
+        expect(task.name).to start_with("article_pages_download_")
         expect(task.file_basename).to eq "article_pages"
+        expect(task.file_format).to eq "csv"
+        expect(task.params).to include("encoding" => "UTF-8", "form_id" => "-1", "truncate" => "no")
         expect(File.size(task.generated_file_path)).to be > 0
 
         expect(SS::Notification.all.count).to eq 1
@@ -429,7 +447,7 @@ describe "article_pages", type: :feature, dbscope: :example, js: true do
         expect(notification.reply_model).to be_blank
         expect(notification.reply_item_id).to be_blank
 
-        SS::Csv.open(downloads.first) do |csv|
+        SS::Csv.open(downloaded_path) do |csv|
           csv_table = csv.read
           expect(csv_table.length).to eq 2
           # updated_desc order
