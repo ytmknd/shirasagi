@@ -85,11 +85,11 @@ Gws_Affair_OvertimeFile.prototype.toggleCompensatory = function(startDate) {
     }
     if (data["weekly_leave_day"]) {
       $('.overtime-date').addClass("weekly-leave-day");
-      label.push('週休日');
+      label.push(i18next.t("gws/affair.labels.weekly_leave_day"));
     }
     if (data["holiday"]) {
       $('.overtime-date').addClass("holiday");
-      label.push('祝日');
+      label.push(i18next.t("gws/affair.labels.holiday"));
     }
     if (label.length > 0) {
       $('.overtime-date').text(" (" + label.join(",") + "）");
@@ -150,12 +150,14 @@ Gws_Affair_OvertimeFile.prototype.compensatoryFormAlert = function(e) {
 
   // show alert
   var div = $('<div id="alertExplanation" class="errorExplanation">');
-  div.append("<h2>時間外申請</h2>");
-  div.append("<p>週休日・祝日の時間外について</p>")
-  div.append('<ul><li style="white-space: nowrap;">週休日の振替又は代休日の設定がされておりません。<br />入力画面に戻るをクリックして、振替日等を設定してから保存をお願いします。<br />なお、特別な理由で時間外勤務又は休日勤務の場合は、このまま保存してください。</li></ul>');
+  div.append($("<h2/>").text(i18next.t('modules.gws/affair/overtime')));
+  div.append($("<p/>").text(i18next.t("gws/affair.form_alert.title.overtime_compensatory")))
+  var liHtml = i18next.t("gws/affair.form_alert.message.not_set_overtime_compensatory", { returnObjects: true }).join("<br />");
+  var $li = $("<li/>", { style: "white-space: nowrap;" }).html(liHtml);
+  div.append($("<ul/>").append($li));
   var footer = $(document.createElement("footer")).addClass('send');
-  footer.append('<button name="button" type="button" class="btn-primary save">保存する</button>');
-  footer.append('<button name="button" type="button" class="btn-default cancel">入力画面に戻る</button>');
+  footer.append($('<button/>', { name: "button", type: "button", class: "btn-primary save" }).text(i18next.t("gws/affair.links.ignore_and_save")));
+  footer.append($('<button/>', { name: "button", type: "button", class: "btn-default cancel" }).text(i18next.t("gws/affair.links.back_to_form")));
   $.colorbox({
     html: div.get(0).outerHTML + footer.get(0).outerHTML,
     maxHeight: "80%",

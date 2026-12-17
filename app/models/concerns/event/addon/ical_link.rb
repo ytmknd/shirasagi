@@ -7,6 +7,8 @@ module Event::Addon
       field :ical_uid, type: String
       field :ical_link, type: String
       permit_params :ical_uid, :ical_link
+      validates :ical_link, url: { absolute_path: true }
+      validate :encode_ical_link
     end
 
     module ClassMethods
@@ -27,24 +29,41 @@ module Event::Addon
       end
     end
 
+    def effective_ical_link
+      return ical_link if ical_link.blank?
+      return unless UrlValidator.valid?(ical_link, absolute_path: true)
+      SS.follow_up_url_encode!(ical_link) rescue nil
+    end
+
     def url
-      ret = ical_link rescue nil
+      ret = effective_ical_link rescue nil
       ret.presence || super
     end
 
     def full_url
-      ret = ical_link rescue nil
+      ret = effective_ical_link rescue nil
       ret.presence || super
     end
 
     def json_path
-      ret = ical_link rescue nil
+      ret = effective_ical_link rescue nil
       ret.present? ? nil : super
     end
 
     def json_url
-      ret = ical_link rescue nil
+      ret = effective_ical_link rescue nil
       ret.present? ? nil : super
+    end
+
+    private
+
+    def encode_ical_link
+      return unless ical_link_changed?
+      return if errors[:ical_link].present?
+      self.ical_link = SS.follow_up_url_encode!(ical_link)
+    rescue => e
+      Rails.logger.info { "#{e.class} (#{e.message}):\n  #{e.backtrace.join("\n  ")}" }
+      errors.add :ical_link, :url
     end
   end
 end

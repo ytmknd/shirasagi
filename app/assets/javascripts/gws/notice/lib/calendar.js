@@ -17,10 +17,10 @@ SS.ready(function() {
       init = {};
     }
     params = this.defaultParams(selector, opts);
-    if (opts['events']) {
+    if (opts['pageUrl']) {
       $.extend(true, params, this.editableParams(selector, opts));
     }
-    if (opts['events']) {
+    if (opts['pageUrl']) {
       $.extend(true, params, this.tapMenuParams(selector, opts));
     }
     for (var i in opts.eventSources) {
@@ -35,8 +35,9 @@ SS.ready(function() {
     }
 
     // custom params
-    delete params.tapMenu
-    delete params.useWorkload
+    delete params.pageUrl;
+    delete params.tapMenu;
+    delete params.useWorkload;
 
     var calendarEl = document.querySelector(selector);
     var calendar = new FullCalendar.Calendar(calendarEl, params);
@@ -198,7 +199,7 @@ SS.ready(function() {
   };
 
   Gws_Notice_Calendar.viewStateQuery = function (info) {
-    var format = $(info.el).closest(".fc").hasClass('fc-list-format') ? 'list' : 'default';
+    var format = 'default';
     return "calendar[path]=" + location.pathname + "&calendar[view]=" + info.view.type + "&calendar[viewFormat]=" + format;
   };
 
@@ -248,7 +249,7 @@ SS.ready(function() {
   };
 
   Gws_Notice_Calendar.editableParams = function (selector, opts) {
-    var url = opts['events'].replace(/\.json/, '');
+    var url = opts['pageUrl'].replace(/\.json/, '');
     return {
       editable: true,
       eventClick: function (info) {

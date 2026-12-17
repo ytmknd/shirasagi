@@ -12,10 +12,6 @@ ja:
   modules:
     uploader: アップローダー
 
-  cms:
-    nodes:
-      uploader/file: アップローダー
-
   activemodel:
     models:
       uploader/file: アップローダー
@@ -31,6 +27,10 @@ ja:
         text: 内容
         image: 画像
         state: 上書き保存
+
+  mongoid:
+    models:
+      uploader/node/file: アップローダー
 
   tooltip:
     cms/addon/file:

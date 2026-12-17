@@ -10,7 +10,6 @@ gem 'sprockets-rails' # Rails 7.1 以降では明示的な組み込みが必要
 gem 'dartsass-sprockets'
 # gem 'sass' # app/models/fs/grid_fs/compass_importer.rb で require しているので必要
 gem 'uglifier'
-gem 'coffee-rails'
 gem 'jbuilder'
 gem 'sdoc', group: :doc
 # rdoc 6.4 以降にアップデートすると依存関係に 'psych' と 'stringio' が組み込まれる。
@@ -26,13 +25,9 @@ gem 'puma_worker_killer'
 gem 'unicorn'
 gem 'unicorn-worker-killer'
 
-
 # Database
 gem 'mongoid'
 gem 'mongo_session_store'
-
-# Assets
-gem 'jquery-rails'
 
 # Additional (alphabetical order)
 gem 'addressable', require: 'addressable/uri'
@@ -45,6 +40,8 @@ gem 'csv'
 gem 'diff-lcs'
 gem 'diffy'
 gem 'dotenv-rails'
+gem 'faraday'
+gem 'faraday-ssrf-filter'
 gem 'fast_blank'
 gem 'fastimage'
 gem 'geocoder'
@@ -68,6 +65,7 @@ gem 'net-ldap'
 gem 'net-imap'
 gem 'net-pop'
 gem 'net-smtp'
+gem 'nkf'
 gem 'non-stupid-digest-assets'
 gem 'oj'
 gem 'rails_autolink'
@@ -80,7 +78,7 @@ gem 'roo'
 gem 'rotp'
 gem 'rqrcode'
 gem 'rss'
-gem 'rubyzip', '~> 2.4.0'
+gem 'rubyzip', '~> 3.4.0'
 gem 'shortuuid'
 gem 'thinreports'
 gem 'ungarbled'
@@ -118,14 +116,13 @@ gem 'sparql-client'
 gem 'unf'
 
 # elasticsearch
-gem 'faraday'
 gem 'elasticsearch', '~> 8'
 
 # line
 gem 'line-bot-api', '~> 1.29'
 
 # kintone
-gem 'kintone', git: "https://github.com/jue58/kintone.git"
+gem 'kintone', git: "https://github.com/shirasagi/kintone.git"
 
 group :development, :test do
   gem 'brakeman', require: false

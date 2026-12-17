@@ -15,16 +15,12 @@ ja:
       faq/question: 質問
       faq/search: FAQ記事検索
 
-  cms:
-    nodes:
-      faq/page: FAQ記事リスト
-      faq/search: FAQ記事検索
-    parts:
-      faq/search: FAQ記事検索
-
   mongoid:
     models:
       faq/page: FAQ記事
+      faq/node/page: FAQ記事リスト
+      faq/node/search: FAQ記事検索
+      faq/part/search: FAQ記事検索
     attributes:
       cms/model/page:
         question: 質問

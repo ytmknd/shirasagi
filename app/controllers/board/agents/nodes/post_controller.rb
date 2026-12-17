@@ -16,7 +16,7 @@ class Board::Agents::Nodes::PostController < ApplicationController
     if @cur_node.deny_ips.present?
       remote_ip = remote_addr
       @cur_node.deny_ips.each do |deny_ip|
-        raise SS::ForbiddenError if remote_ip.match?(/^#{deny_ip}/)
+        raise SS::ForbiddenError if remote_ip.start_with?(deny_ip)
       end
     end
   end
@@ -63,7 +63,7 @@ class Board::Agents::Nodes::PostController < ApplicationController
       captcha_valid?(@item)
     end
     if @item.errors.present?
-      render action: :new
+      render action: :new, status: :unprocessable_content
       return
     end
 
@@ -82,7 +82,7 @@ class Board::Agents::Nodes::PostController < ApplicationController
       captcha_valid?(@item)
     end
     if @item.errors.present?
-      render action: :new_reply
+      render action: :new_reply, status: :unprocessable_content
       return
     end
 
