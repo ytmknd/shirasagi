@@ -4,7 +4,7 @@ this.Map_Lgwan_Form = (function () {
 
   Map_Lgwan_Form.maxPointForm = 10;
 
-  Map_Lgwan_Form.deleteMessage = "マーカーを削除してよろしいですか？";
+  Map_Lgwan_Form.deleteMessage = function() { return i18next.t('map.confirm.delete_marker'); };
 
   Map_Lgwan_Form.renderEvents = function () {
     $(".mod-map .add-marker").on('click', function (_e) {
@@ -69,7 +69,7 @@ this.Map_Lgwan_Form = (function () {
 
   Map_Lgwan_Form.clearPointForm = function (ele) {
     if (ele.find(".marker-loc-input").val()) {
-      if (confirm(Map_Lgwan_Form.deleteMessage)) {
+      if (confirm(Map_Lgwan_Form.deleteMessage())) {
         ele.removeClass("active");
         ele.find("input,textarea").val("");
         if ($(".mod-map dd.marker").length > 1) {
@@ -100,7 +100,7 @@ this.Map_Lgwan_Form = (function () {
       if (Map_Lgwan_Form.validateLoc(ele.find(".marker-loc-input").val())) {
         loc = ele.find(".marker-loc-input").val();
       } else {
-        alert("正しい座標をカンマ(,)区切りで入力してください。\\n例）133.6806607,33.8957612");
+        alert(i18next.t('map.alert.invalid_location', { returnObjects: true }).join('\n'));
       }
     }
     if (loc) {

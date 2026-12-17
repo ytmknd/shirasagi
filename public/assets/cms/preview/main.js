@@ -8,7 +8,6 @@
 
 
 
-
 this.Cms_Form = (function () {
   function Cms_Form() {};
 
@@ -91,7 +90,7 @@ this.Cms_Form = (function () {
             id: id,
             idx: 0,
             code: attr,
-            msg: (attr + "を入力してください。"),
+            msg: (attr + i18next.t("errors.messages.blank")),
             ele: this
           }
         );
@@ -134,8 +133,8 @@ this.Cms_Form = (function () {
           id: ids[entry.idx],
           idx: 0,
           code: h[entry.idx],
-          msg: Syntax_Checker.message[entry.key],
-          detail: Syntax_Checker.detail[entry.key]
+          msg: Syntax_Checker.message[entry.key](),
+          detail: Syntax_Checker.detail[entry.key]()
         }
       );
     }
@@ -266,7 +265,7 @@ this.Form_Alert = (function () {
 
   Form_Alert.showAlert = function ($form, submitter) {
     var $div = $('<div/>', { id: "alertExplanation", class: "errorExplanation" });
-    $div.append("<h2>警告</h2>");
+    $div.append($("<h2/>").text(i18next.t('cms.alert')));
 
     var appendAlerts = function (alerts) {
       for (var addon in alerts) {
@@ -287,11 +286,11 @@ this.Form_Alert = (function () {
     // caution: below IE8, you must use document.createElement() method to create <footer>
     var $footer = $(document.createElement("footer")).addClass('send');
     var allowEdit = true;
-    if (!SS.isEmptyObject(Form_Alert.alerts["被リンクチェック"])) {
+    if (!SS.isEmptyObject(Form_Alert.alerts[i18next.t("cms.backlink_check")])) {
       allowEdit = false;
-    } else if (!SS.isEmptyObject(Form_Alert.alerts["アクセシビリティチェック"])) {
-      $.each(Form_Alert.alerts["アクセシビリティチェック"], function(id, alert) {
-        if (alert["msg"] === "アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。") {
+    } else if (!SS.isEmptyObject(Form_Alert.alerts[i18next.t("cms.syntax_check")])) {
+      $.each(Form_Alert.alerts[i18next.t("cms.syntax_check")], function(id, alert) {
+        if (alert["msg"] === i18next.t('cms.confirm.disallow_edit_ignore_syntax_check')) {
           if (submitter.name === "draft_save" || submitter.name === "branch_save") {
             allowEdit = true;
           } else {
@@ -301,9 +300,13 @@ this.Form_Alert = (function () {
       });
     }
     if (allowEdit) {
-      $footer.append('<button name="button" type="button" class="btn-primary save">警告を無視する</button>');
+      var $ignoreAlertButton = $('<button/>', { name: "button", type: "button", class: "btn-primary save" })
+        .text(i18next.t("ss.buttons.ignore_alert"));
+      $footer.append($ignoreAlertButton);
     }
-    $footer.append('<button name="button" type="button" class="btn-default cancel">キャンセル</button>');
+    var $cancelButton = $('<button/>', { name: "button", type: "button", class: "btn-default cancel" })
+      .text(i18next.t("ss.buttons.cancel"));
+    $footer.append($cancelButton);
     $.colorbox({
       html: $div.get(0).outerHTML + $footer.get(0).outerHTML,
       maxHeight: "80%",
@@ -314,7 +317,7 @@ this.Form_Alert = (function () {
       $(submitter).off(".form_alert");
       return $(submitter).trigger("click");
     });
-    $("#cboxLoadedContent").find(".cancel").on("click", function (e) {
+    $("#cboxLoadedContent").find(".cancel").on("click", function (_e) {
       $.colorbox.close();
       return false;
     });
@@ -324,11 +327,11 @@ this.Form_Alert = (function () {
     return Form_Alert.beforeSaves.push(callback);
   };
 
-  Form_Alert.asyncValidateSyntaxCheck = function ($form, submitter, opts) {
+  Form_Alert.asyncValidateSyntaxCheck = function ($form, submitter, _opts) {
     var promise = Syntax_Checker.asyncCheck2($form, submitter);
     promise.done(function() {
       $.each(Syntax_Checker.errors, function(id, error) {
-        Form_Alert.add("アクセシビリティチェック", error["ele"], error["msg"]);
+        Form_Alert.add(i18next.t('cms.syntax_check'), error["ele"], error["msg"]);
       });
     });
     return promise;
@@ -347,22 +350,39 @@ this.Form_Alert = (function () {
     };
   };
 
+  var _clonedNameMatcher = undefined;
+
+  Form_Alert.clonedNameMatcher = function() {
+    if (_clonedNameMatcher) {
+      return _clonedNameMatcher;
+    }
+
+    var prefix = i18next.t('workflow.cloned_name_prefix');
+    if ("escape" in RegExp) {
+      // RegExp.escape は Baseline 2025 の機能のため 2025年5月以前のブラウザでは動作しない
+      prefix = RegExp.escape(prefix);
+    }
+
+    _clonedNameMatcher = new RegExp(`^\\[${prefix}\\]`);
+    return _clonedNameMatcher;
+  }
+
   Form_Alert.clonedName = function ($form, submitter, _opts) {
     var $name = $form.find("#addon-basic #item_name");
-    if ($(submitter).hasClass("publish_save") && /^\[複製\]/.test($name.val())) {
+    if ($(submitter).hasClass("publish_save") && Form_Alert.clonedNameMatcher().test($name.val())) {
       var addonName = $name.closest(".addon-view").find("header").text();
-      return Form_Alert.add(addonName, $name, "タイトルに[複製]が含まれています。");
+      return Form_Alert.add(addonName, $name, i18next.t('errors.messages.cloned_name'));
     }
   };
 
   Form_Alert.closeConfirmation = function ($form, submitter, _opts) {
     var addonName, msg;
     if ($(submitter).attr("data-close-confirmation")) {
-      addonName = "非公開状態で保存しようとしています";
+      addonName = i18next.t("cms.confirm.close");
       msg = null;
       if ($(submitter).attr("data-contain-links-path")) {
         msg = $("<a/>", { href: $(submitter).attr("data-contain-links-path"), target: "_blank", ref: "noopener" })
-          .text("このページへのリンクを確認する。")
+          .text(i18next.t("cms.confirm.check_contains_urls"))
           .prop("outerHTML");
       }
       return Form_Alert.add(addonName, null, msg);
@@ -378,7 +398,7 @@ this.Form_Alert = (function () {
       messages = f();
     }
 
-    addonName = "SNS投稿連携";
+    addonName = i18next.t("cms.sns_post");
     $.each(messages, function() {
       Form_Alert.add(addonName, null, this);
     });
@@ -408,35 +428,35 @@ this.Form_Preview = (function () {
 
   Form_Preview.render = function () {
     $("button.preview").not(".form-preview-rendered").on("click", function (_e) {
-      var basename, errors, form, height, i, name, ref, token, v, width;
+      var basename, errors, height, i, name, v, width;
       name = $("#" + Form_Preview.form_id + " input[name='item[name]']").val();
       basename = $("#" + Form_Preview.form_id + " input[name='item[basename]']").val();
       errors = [];
       
       // プレビューは確認用なので、必須入力チェックをコメントアウト
       // if (!name) {
-      //   errors.push("タイトルを入力してください。");
+      //   errors.push(<%= I18n.t('errors.messages.set_name').to_json %>);
       // }
 
       // ファイル名の形式チェックもコメントアウト（プレビュー専用なので）
       // if (basename) {
       //   if (!/^[\w-]+(\.html)?$/.test(basename)) {
-      //     errors.push("は半角英数、アンダースコア、ハイフンのみ使用可能です。");
+      //     errors.push(<%= I18n.t('errors.messages.invalid_filename').to_json %>);
       //   }
       // } else {
-      //   errors.push("ファイル名を入力してください。");
+      //   errors.push(<%= I18n.t('errors.messages.set_filename').to_json %>);
       // }
       
       if (!SS.isEmptyObject(errors)) {
         alert(errors.join("\n"));
         return false;
       }
-      token = $('meta[name="csrf-token"]').attr('content');
-      form = $("<form>");
-      $(form).attr("method", "post");
-      $(form).attr("action", Form_Preview.form_preview_path);
-      $(form).attr("target", "FormPreview");
-      ref = $("#" + Form_Preview.form_id).serializeArray();
+      var token = $('meta[name="csrf-token"]').attr('content');
+      var $form = $("<form/>");
+      $form.attr("method", "post");
+      $form.attr("action", Form_Preview.form_preview_path);
+      $form.attr("target", "FormPreview");
+      var ref = $("#" + Form_Preview.form_id).serializeArray();
       for (i in ref) {
         v = ref[i];
         if (!/^item\[/.test(v["name"])) {
@@ -448,7 +468,7 @@ this.Form_Preview = (function () {
         if ("item[body_parts][]" === v["name"]) {
           continue;
         }
-        form.append($("<input/>", {
+        $form.append($("<input/>", {
           name: v["name"].replace(/^item\[/, "preview_item["),
           value: v["value"],
           type: "hidden"
@@ -458,23 +478,23 @@ this.Form_Preview = (function () {
         var id;
         id = $(this).attr("id");
         name = $(this).attr("name").replace(/^item\[/, "preview_item[");
-        return form.append($("<input/>", {
+        return $form.append($("<input/>", {
           name: name,
           value: Cms_Form.getEditorHtml(id),
           type: "hidden"
         }));
       });
-      form.append($("<input/>", {
+      $form.append($("<input/>", {
         name: "preview_item[route]",
         value: Form_Preview.page_route,
         type: "hidden"
       }));
-      form.append($("<input/>", {
+      $form.append($("<input/>", {
         name: "preview_item[html]",
         value: Cms_Form.getEditorHtml("item_html"),
         type: "hidden"
       }));
-      form.append($("<input/>", {
+      $form.append($("<input/>", {
         name: "authenticity_token",
         value: token,
         type: "hidden"
@@ -482,8 +502,11 @@ this.Form_Preview = (function () {
       width = $(window).width();
       height = $(window).height();
       window.open("about:blank", "FormPreview", "width=" + width + ",height=" + height + ",resizable=yes,scrollbars=yes");
-      form.appendTo("body");
-      form[0].requestSubmit();
+      $form.appendTo("body");
+      $form[0].requestSubmit();
+      setTimeout(function () {
+        $form.remove();
+      }, 11);
       return false;
     });
 
@@ -492,25 +515,6 @@ this.Form_Preview = (function () {
   };
 
   return Form_Preview;
-
-})();
-this.Form_Save_Event = (function () {
-  function Form_Save_Event() {
-  }
-
-  Form_Save_Event.render = function () {
-    return document.onkeydown = function (_e) {
-      if (event.ctrlKey || event.metaKey) {
-        if (event.keyCode === 83) {
-          event.keyCode = 0;
-          $("#" + Form_Preview.form_id)[0].requestSubmit();
-          return false;
-        }
-      }
-    };
-  };
-
-  return Form_Save_Event;
 
 })();
 this.Cms_Inplace_Form = (function () {
@@ -558,7 +562,7 @@ this.Cms_Inplace_Form = (function () {
             id: id,
             idx: 0,
             code: attr,
-            msg: (attr + "を入力してください。"),
+            msg: (attr + i18next.t("errors.messages.blank")),
             ele: this
           }
         );
@@ -629,7 +633,7 @@ this.Syntax_Checker = (function () {
     }
 
     $div = $("<div/>", { id: 'errorSyntaxChecker', class: 'errorExplanation' });
-    $div.append("<h2>" + "アクセシビリティチェック" + "</h2>");
+    $div.append($("<h2/>").text(i18next.t('cms.syntax_check')));
 
     var $body = $("<div/>", { class: 'errorExplanationBody' });
     $div.append($body);
@@ -653,7 +657,7 @@ this.Syntax_Checker = (function () {
   }
 
   ResultBox.prototype.showServerError = function() {
-    this.showMessage("アクセシビリティチェック中にサーバーエラーが発生しました。");
+    this.showMessage(i18next.t("errors.messages.syntax_check_server_error"));
   }
 
   ResultBox.prototype.showChecking = function() {
@@ -662,7 +666,7 @@ this.Syntax_Checker = (function () {
 
   ResultBox.prototype.showResult = function (checks, errors) {
     if (errors.length === 0) {
-      this.showMessage("<p>" + "エラーは見つかりませんでした。" + "</p>");
+      this.showMessage($("<p/>").text(i18next.t('errors.template.no_errors')));
       return;
     }
 
@@ -673,7 +677,7 @@ this.Syntax_Checker = (function () {
     this.appendMessage(ul, checks, errors);
 
     this.$elBody.html("")
-    this.$elBody.append("<p>" + "次の項目を確認してください。" + "</p>");
+    this.$elBody.append($("<p/>").text(i18next.t('errors.template.body')));
     this.$elBody.append(ul);
 
     this.moveLast();
@@ -720,7 +724,7 @@ this.Syntax_Checker = (function () {
         ul.append('<ul>');
         ul.find('> ul:last').append('<li>');
         li = ul.find('> ul:last li:last');
-        message = $('<span class="message detail">' + error["msg"] + '</span>');
+        message = $('<span/>', { class: "message detail" }).text(error["msg"]);
         if (error["detail"]) {
           var tooltip = $('<div class="tooltip">!</div>').appendTo(message);
           var detail = $('<ul class="tooltip-content">').appendTo(tooltip);
@@ -732,7 +736,7 @@ this.Syntax_Checker = (function () {
 
         // append correct
         if (error["correctContent"]) {
-          correct = $('<a href="#" class="correct">' + "自動修正" + '</a>');
+          correct = $('<a/>', { href: "#", class: "correct" }).text(i18next.t('cms.auto_correct.link'));
           correct.on("click", function (e) {
             var correctContent = error["correctContent"];
             check.setContent(correctContent(id, { content: check.getContent(), resolve: check.resolve, type: check.type }, error));
@@ -743,7 +747,7 @@ this.Syntax_Checker = (function () {
           li.append(correct)
         }
         if (error["collector"]) {
-          correct = $('<button />', { type: "button", class: "btn btn-auto-correct" }).text("自動修正");
+          correct = $('<button />', { type: "button", class: "btn btn-auto-correct" }).text(i18next.t('cms.auto_correct.link'));
           correct.on("click", function (ev) {
             ev.target.disabled = true;
 
@@ -764,7 +768,7 @@ this.Syntax_Checker = (function () {
               },
               error: function (xhr, status, error) {
                 console.warn(error);
-                alert("自動修正に失敗しました。");
+                alert(i18next.t("cms.auto_correct.failed"));
               },
               complete: function (xhr, status) {
                 ev.target.disabled = false;
@@ -926,8 +930,8 @@ this.Syntax_Checker = (function () {
     if (text && text.length <= 3) {
       Syntax_Checker.errors.push({
         id: id, idx: 0, code: text,
-        msg: Syntax_Checker.message["checkLinkText"],
-        detail: Syntax_Checker.detail["checkLinkText"]
+        msg: Syntax_Checker.message.checkLinkText(),
+        detail: Syntax_Checker.detail.checkLinkText()
       });
     }
   };
@@ -1107,7 +1111,7 @@ this.Syntax_Checker = (function () {
       Syntax_Checker.afterCheck();
     }
 
-    var warnMessages = ["アクセシビリティチェックで確認事項があるため、処理を中断します。確認事項を全て修正してから操作を続行してください。","動画や音声を本文に埋め込む場合は説明を記述してください。"];
+    var warnMessages = [i18next.t('cms.confirm.disallow_edit_ignore_syntax_check'), i18next.t('errors.messages.check_embedded_media')];
     var allowEdit = true;
     $.each(Syntax_Checker.errors, function(id, error) {
       if (warnMessages.includes(error['msg'])) {
@@ -1129,14 +1133,14 @@ this.Syntax_Checker = (function () {
   // javascript syntax check
 
   Syntax_Checker.message = {
-    invalidFirstHeadingLevel: "先頭の見出しは h1 または h2 にしてください。",
-    invalidHeadingLevelSkip: "見出しレベルが 1 段を超えて深くなっています。",
-    checkLinkText: "Translation missing: ja.errors.messages.check_link_text",
+    invalidFirstHeadingLevel: function() { return i18next.t('errors.messages.invalid_first_heading_level'); },
+    invalidHeadingLevelSkip: function() { return i18next.t('errors.messages.invalid_heading_level_skip'); },
+    checkLinkText: function() { return i18next.t('errors.messages.check_link_text'); },
   };
   Syntax_Checker.detail = {
-    invalidFirstHeadingLevel: ["ページ先頭の見出しは h1 または h2 から開始してください。","該当の見出しを h1 または h2 に変更してください。"],
-    invalidHeadingLevelSkip: ["直前の見出しの次に来る見出しは、同じレベルまたは 1 段深いレベル（例：h2 の次は h3）にしてください。","h2 の直後に h4 を置くなど、レベルを 2 段以上スキップしないでください。"],
-    checkLinkText: "Translation missing: ja.errors.messages.syntax_check_detail.check_link_text",
+    invalidFirstHeadingLevel: function() { return i18next.t('errors.messages.syntax_check_detail.invalid_first_heading_level', { returnObjects: true }); },
+    invalidHeadingLevelSkip: function() { return i18next.t('errors.messages.syntax_check_detail.invalid_heading_level_skip', { returnObjects: true }); },
+    checkLinkText: function() { return i18next.t('errors.messages.syntax_check_detail.check_link_text', { returnObjects: true }); },
   };
 
   return Syntax_Checker;
@@ -1162,7 +1166,7 @@ this.Form_Checker = (function () {
     }
 
     $div = $("<div/>", { id: 'errorFormChecker', class: 'errorExplanation' });
-    $div.append("<h2>" + Form_Checker.message.header + "</h2>");
+    $div.append($("<h2/>").text(Form_Checker.message.header()));
 
     var $body = $("<div/>", { class: 'errorExplanationBody' });
     $div.append($body);
@@ -1193,17 +1197,17 @@ this.Form_Checker = (function () {
   ResultBox.prototype.showResult = function (errors) {
     if (!errors || errors.length == 0) {
       this.$elBody.html("");
-      this.$elBody.append("<p>" + Form_Checker.message.noErrors + "</p>");
+      this.$elBody.append($("<p/>").text(Form_Checker.message.noErrors()));
       return;
     }
 
      var $ul = $("<ul/>");
      $.each(errors, function() {
-       $ul.append('<li>' + this + '</li>');
+       $ul.append($('<li/>').text(this));
      });
 
     this.$elBody.html("");
-    this.$elBody.append("<p>" + Form_Checker.message["body"] + "</p>");
+    this.$elBody.append($("<p/>").text(Form_Checker.message.body()));
     this.$elBody.append($ul);
 
     return this.moveLast();
@@ -1216,10 +1220,10 @@ this.Form_Checker = (function () {
   }
 
   Form_Checker.message = {
-    header: "制約チェック",
-    body: "次の項目を確認してください。",
-    noErrors: "エラーは見つかりませんでした。",
-    formCheckerError: "内容チェックに失敗しました。次のURLに接続できません。"
+    header: function() { return i18next.t('cms.form_check'); },
+    body: function() { return i18next.t('errors.template.body'); },
+    noErrors: function() { return i18next.t('errors.template.no_errors'); },
+    formCheckerError: function() { return i18next.t('errors.messages.form_check_failed_to_connect'); }
   };
 
   Form_Checker.render = function (form) {
@@ -1264,8 +1268,8 @@ this.Form_Checker = (function () {
         defer.resolve({ status: (data && data.length > 0) ? "error" : "ok" });
       },
       error: function (xhr, status, error) {
-        var msg = Form_Checker.message.formCheckerError + ": " + form.form_check_path;
-        Form_Checker.resultBox.showMessage("<p>" + msg + "</p>");
+        var msg = Form_Checker.message.formCheckerError() + ": " + form.form_check_path;
+        Form_Checker.resultBox.showMessage($("<p/>").text(msg));
         defer.reject(xhr, status, error);
       }
     });
@@ -1296,7 +1300,7 @@ this.Mobile_Size_Checker = (function () {
     }
 
     $div = $("<div/>", { id: 'errorMobileChecker', class: 'errorExplanation' });
-    $div.append("<h2>" + Mobile_Size_Checker.message["header"] + "</h2>");
+    $div.append("<h2>" + Mobile_Size_Checker.message.header() + "</h2>");
 
     var $body = $("<div/>", { class: 'errorExplanationBody' });
     $div.append($body);
@@ -1326,7 +1330,7 @@ this.Mobile_Size_Checker = (function () {
 
   ResultBox.prototype.showResult = function () {
     if (Mobile_Size_Checker.errors.length === 0) {
-      return this.showMessage("<p>" + Mobile_Size_Checker.message["mobileCheck"] + "</p>");
+      return this.showMessage("<p>" + Mobile_Size_Checker.message.mobileCheck() + "</p>");
     }
 
     var ref = Mobile_Size_Checker.errors;
@@ -1347,9 +1351,9 @@ this.Mobile_Size_Checker = (function () {
   Mobile_Size_Checker.url = null;
 
   Mobile_Size_Checker.message = {
-    header: "携帯データサイズチェック",
-    mobileCheck: "本文のデータサイズはOKです。",
-    sizeCheckServerError: "本文データサイズのチェック中にサーバーエラーが発生しました。"
+    header: function() { return i18next.t('cms.mobile_size_check'); },
+    mobileCheck: function() { return i18next.t('errors.messages.mobile_size_check_size'); },
+    sizeCheckServerError: function() { return i18next.t('errors.messages.mobile_size_check_server_error'); }
   };
 
   Mobile_Size_Checker.errors = [];
@@ -1384,7 +1388,7 @@ this.Mobile_Size_Checker = (function () {
     };
 
     var rejected = function(xhr, status, error) {
-      Mobile_Size_Checker.resultBox.showMessage("<p>" + Mobile_Size_Checker.message["sizeCheckServerError"] + "</p>");
+      Mobile_Size_Checker.resultBox.showMessage("<p>" + Mobile_Size_Checker.message.sizeCheckServerError() + "</p>");
       button.disabled = false;
       $(button).trigger("ss:mobileSizeCheckCompleted");
     }
@@ -1429,7 +1433,7 @@ this.Mobile_Size_Checker = (function () {
   }
 
   Mobile_Size_Checker.showError = function() {
-    Mobile_Size_Checker.errors.push("<p class=\"error\">" + Mobile_Size_Checker.message["sizeCheckServerError"] + "</p>");
+    Mobile_Size_Checker.errors.push("<p class=\"error\">" + Mobile_Size_Checker.message.sizeCheckServerError() + "</p>");
   }
 
   Mobile_Size_Checker.asyncCheckHtmlSize = function (html) {
@@ -1459,7 +1463,7 @@ this.Mobile_Size_Checker = (function () {
 
       for (var j = 0, len = Mobile_Size_Checker.errors.length; j < len; j++) {
         var err = Mobile_Size_Checker.errors[j];
-        Form_Alert.add("携帯データサイズチェック", this, err);
+        Form_Alert.add(i18next.t('cms.mobile_size_check'), this, err);
       }
     });
 
@@ -1489,7 +1493,7 @@ this.Link_Checker = (function () {
     }
 
     $div = $("<div/>", { id: 'errorLinkChecker', class: 'errorExplanation' });
-    $div.append("<h2>" + Link_Checker.message["header"] + "</h2>");
+    $div.append($("<h2/>").text(Link_Checker.message.header()));
 
     var $body = $("<div/>", { class: 'errorExplanationBody' });
     $div.append($body);
@@ -1524,7 +1528,7 @@ this.Link_Checker = (function () {
     });
 
     this.$elBody.html("");
-    this.$elBody.append($("<p/>").text(Link_Checker.message["checkLinks"]));
+    this.$elBody.append($("<p/>").text(Link_Checker.message.checkLinks()));
     this.$elBody.append($ul);
 
     return this.moveLast();
@@ -1539,17 +1543,17 @@ this.Link_Checker = (function () {
   }
 
   Link_Checker.message = {
-    header: "リンクチェック",
-    noLinks: "リンクは見つかりませんでした。",
-    checkLinks: "次のリンクを確認しました。",
-    success: "[成功]",
-    failure: "[失敗]",
-    linkCheckerError: "リンクチェックに失敗しました。次のURLに接続できません。"
+    header: function() { return i18next.t('cms.link_check'); },
+    noLinks: function() { return i18next.t('errors.template.no_links'); },
+    checkLinks: function() { return i18next.t('errors.template.check_links'); },
+    success: function() { return i18next.t('errors.messages.link_check_success'); },
+    failure: function() { return i18next.t('errors.messages.link_check_failure'); },
+    linkCheckerError: function() { return i18next.t('errors.messages.link_check_failed_to_connect'); }
   };
 
-  Link_Checker.url = "/.cms/link_check/check.json";
+  // Link_Checker.url = "/.cms/link_check/check.json";
 
-  Link_Checker.rootUrl = "";
+  // Link_Checker.rootUrl = "";
 
   Link_Checker.instance = null;
 
@@ -1583,79 +1587,86 @@ this.Link_Checker = (function () {
     });
   };
 
+  // Link_Checker.prototype.asyncCheck = function () {
+  //   if (this.form.addonSelector === ".mod-cms-body") {
+  //     return this.asyncCheckInEditor();
+  //   } else {
+  //     return this.asyncCheckInForm();
+  //   }
+  // };
   Link_Checker.prototype.asyncCheck = function () {
     if (this.form.addonSelector === ".mod-cms-body") {
-      return this.asyncCheckInEditor();
-    } else {
-      return this.asyncCheckInForm();
-    }
-  };
-
-  Link_Checker.prototype.asyncCheckInEditor = function () {
-    var self = this;
-    var defer = $.Deferred();
-
-    this.beforeCheck();
-
-    var $html = $(this.form.getEditorHtml());
-
-    var links = [];
-    $html.find('a[href]').each(function() {
-      var link = $(this).attr('href');
-      if (link === "#") {
-        return;
-      }
-
-      if (link[0] === "#") {
-        var code = ($html.find(link).length != 0) ? 200 : 0;
-        self.addMessage(link, { code: code });
-      } else {
-        if (/^\//.test(link)) {
-          link = Link_Checker.rootUrl + link.slice(1);
-        }
-        links.push(link);
-      }
-    });
-
-    if (links.length === 0) {
-      if (SS.isEmptyObject(this.links)) {
-        this.resultBox.showMessage("<p>" + Link_Checker.message["noLinks"] + "</p>");
-      } else {
-        this.resultBox.showResult(this.links);
-      }
-
-      defer.resolve({ status: (this.linkErrorCount === 0 ? "ok" : "failed") });
-      return defer.promise();
+      console.error("link check in .mod-cms-body is no longer supported")
     }
 
-    $.ajax({
-      type: "POST",
-      url: Link_Checker.url,
-      cache: false,
-      data: JSON.stringify({
-        "url": links,
-        "root_url": Link_Checker.rootUrl
-      }),
-      contentType: 'application/json',
-      dataType: "json",
-      crossDomain: true,
-      success: function (res, status) {
-        $.each(res, function(link, result) {
-          self.addMessage(link, result);
-        });
-
-        self.resultBox.showResult(self.links);
-        defer.resolve({ status: (self.linkErrorCount === 0 ? "ok" : "failed") });
-      },
-      error: function (xhr, status, error) {
-        var msg = Link_Checker.message["linkCheckerError"] + ": " + Link_Checker.url;
-        self.resultBox.showMessage("<p>" + msg + "</p>");
-        defer.reject(xhr, status, error);
-      }
-    });
-
-    return defer.promise();
+    return this.asyncCheckInForm();
   };
+
+  // Link_Checker.prototype.asyncCheckInEditor = function () {
+  //   var self = this;
+  //   var defer = $.Deferred();
+  //
+  //   this.beforeCheck();
+  //
+  //   var $html = $(this.form.getEditorHtml());
+  //
+  //   var links = [];
+  //   $html.find('a[href]').each(function() {
+  //     var link = $(this).attr('href');
+  //     if (link === "#") {
+  //       return;
+  //     }
+  //
+  //     if (link[0] === "#") {
+  //       var code = ($html.find(link).length != 0) ? 200 : 0;
+  //       self.addMessage(link, { code: code });
+  //     } else {
+  //       if (/^\//.test(link)) {
+  //         link = Link_Checker.rootUrl + link.slice(1);
+  //       }
+  //       links.push(link);
+  //     }
+  //   });
+  //
+  //   if (links.length === 0) {
+  //     if (SS.isEmptyObject(this.links)) {
+  //       this.resultBox.showMessage("<p>" + Link_Checker.message.noLinks() + "</p>");
+  //     } else {
+  //       this.resultBox.showResult(this.links);
+  //     }
+  //
+  //     defer.resolve({ status: (this.linkErrorCount === 0 ? "ok" : "failed") });
+  //     return defer.promise();
+  //   }
+  //
+  //   $.ajax({
+  //     type: "POST",
+  //     url: Link_Checker.url,
+  //     cache: false,
+  //     data: JSON.stringify({
+  //       "url": links,
+  //       "root_url": Link_Checker.rootUrl
+  //     }),
+  //     contentType: 'application/json',
+  //     dataType: "json",
+  //     crossDomain: true,
+  //     success: function (res, status) {
+  //       $.each(res, function(link, result) {
+  //         self.addMessage(link, result);
+  //       });
+  //
+  //       self.resultBox.showResult(self.links);
+  //       defer.resolve({ status: (self.linkErrorCount === 0 ? "ok" : "failed") });
+  //     },
+  //     error: function (xhr, status, error) {
+  //       var msg = Link_Checker.message.linkCheckerError() + ": " + Link_Checker.url;
+  //       self.resultBox.showMessage($("<p/>").text(msg));
+  //       defer.reject(xhr, status, error);
+  //     }
+  //   });
+  //
+  //   return defer.promise();
+  // };
 
   Link_Checker.prototype.asyncCheckInForm = function () {
     var self = this;
@@ -1666,7 +1677,7 @@ this.Link_Checker = (function () {
     if (! this.form.form_link_check_path) {
       var msg = "form link check path is not configured";
 
-      this.resultBox.showMessage("<p>" + msg + "</p>");
+      this.resultBox.showMessage($("<p/>").text(msg));
       defer.reject(null, null, msg);
       return;
     }
@@ -1685,7 +1696,7 @@ this.Link_Checker = (function () {
       cache: false,
       success: function(data) {
         if (!data || data.length === 0) {
-          self.resultBox.showMessage("<p>" + Link_Checker.message["noLinks"] + "</p>");
+          self.resultBox.showMessage($("<p/>").text(Link_Checker.message.noLinks()));
           defer.resolve({ status: status });
           return;
         }
@@ -1702,8 +1713,8 @@ this.Link_Checker = (function () {
         defer.resolve({ status: status });
       },
       error: function(xhr, status, error) {
-        var msg = Link_Checker.message["linkCheckerError"] + ": " + self.form.form_link_check_path;
-        self.resultBox.showMessage("<p>" + msg + "</p>");
+        var msg = Link_Checker.message.linkCheckerError() + ": " + self.form.form_link_check_path;
+        self.resultBox.showMessage($("<p/>").text(msg));
         defer.reject(xhr, status, error);
       }
     });
@@ -1730,18 +1741,16 @@ this.Link_Checker = (function () {
     var html = "";
 
     if (state) {
-      html += '<span class="success">' + Link_Checker.message["success"] + '</span> ';
-      html += '<span class="url">' + link + '</span> ';
+      html += $('<span/>', { class: "success" }).text(Link_Checker.message.success()).prop("outerHTML") + ' ';
+      html += $('<span/>', { class: "url" }).text(link).prop("outerHTML") + ' ';
     } else {
-      html += '<span class="failure">' + Link_Checker.message["failure"] + '</span> ';
-      html += '<span class="url">' + link + '</span> ';
+      html += $('<span/>', { class: "failure" }).text(Link_Checker.message.failure()).prop("outerHTML") + ' ';
+      html += $('<span/>', { class: "url" }).text(link).prop("outerHTML") + ' ';
       this.linkErrorCount++;
     }
 
     if (message) {
-      html += '<div class="message detail">'
-      html += message;
-      html += '</div>'
+      html += $('<div/>', { class: "message detail" }).text(message).prop("outerHTML");
     }
 
     this.links[link] = html;
@@ -2869,8 +2878,6 @@ SS_WorkflowApprover.prototype.render = function () {
       .attr("value", true)
       .appendTo("#item-form");
   }
-
-  Form_Save_Event.render();
 };
 
 SS_WorkflowApprover.prototype.onClickSave = function () {
@@ -4067,7 +4074,29 @@ SS_Preview = (function () {
 
   SS_Preview.jqueryDialogMargin = { height: 60 };
 
-  SS_Preview.pageTitle = "本文";
+  SS_Preview.pageTitle = function() {
+    if ("i18next" in window) {
+      return i18next.t("modules.addons.cms/body");
+    } else {
+      return "本文";
+    }
+  };
+
+  SS_Preview.preventExternalPreview = function() {
+    if ("i18next" in window) {
+      return i18next.t("cms.notices.prevent_external_preview");
+    } else {
+      return "別サイトに遷移しようとしています。プレビュー時は別サイトへは遷移できません。";
+    }
+  }
+
+  SS_Preview.preventExternalSubmit = function() {
+    if ("i18next" in window) {
+      return i18next.t("cms.notices.prevent_external_submit");
+    } else {
+      return "プレビューでフォームデータの送信(POST)はできません。";
+    }
+  }
 
   SS_Preview.userInplaceEdit = true;
 
@@ -4163,11 +4192,11 @@ SS_Preview = (function () {
 
   SS_Preview.preventExternalPrevew = function () {
     let preventPreview = function (ev) {
-      alert('別サイトに遷移しようとしています。プレビュー時は別サイトへは遷移できません。');
+      alert(SS_Preview.preventExternalPreview());
       return false;
     };
     let preventSubmit = function (ev) {
-      alert('プレビューでフォームデータの送信(POST)はできません。');
+      alert(SS_Preview.preventExternalSubmit());
       return false;
     };
     $(document).on("click", "a[data-external-preview]", preventPreview);
@@ -4178,13 +4207,13 @@ SS_Preview = (function () {
     let preventPreview = function (ev) {
       ev.stopPropagation();
       ev.preventDefault();
-      alert('別サイトに遷移しようとしています。プレビュー時は別サイトへは遷移できません。');
+      alert(SS_Preview.preventExternalPreview());
       return;
     };
     let preventSubmit = function (ev) {
       ev.stopPropagation();
       ev.preventDefault();
-      alert('プレビューでフォームデータの送信(POST)はできません。');
+      alert(SS_Preview.preventExternalSubmit());
       return;
     };
     document.querySelectorAll("a[data-external-preview]").forEach(function(element) {
@@ -5498,7 +5527,7 @@ SS_Preview = (function () {
     }
 
     this.moveTo(rect);
-    this.setInfo({ mode: "page", id: $page.data("page-id"), name: SS_Preview.pageTitle });
+    this.setInfo({ mode: "page", id: $page.data("page-id"), name: SS_Preview.pageTitle() });
 
     this.$overlay.find(".ss-preview-overlay-btn-group-move").addClass("ss-preview-hide");
     this.$overlay.find(".ss-preview-overlay-btn-group-delete").addClass("ss-preview-hide");
