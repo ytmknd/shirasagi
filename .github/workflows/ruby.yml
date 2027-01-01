@@ -7,11 +7,10 @@
 
 name: Ruby-3.4
 
+# 本番は Ruby 4.0 のため、このフォークでは Ruby-4.0 のワークフローだけを自動で実行する。
+# 必要なときは Actions 画面から手動で実行できる。
 on:
-  push:
-    branches: [ master, main, '**-rc' ]
-  pull_request:
-    types: [ opened, synchronize, reopened ]
+  workflow_dispatch:
 
 env:
   DISABLE_SPRING: 1
