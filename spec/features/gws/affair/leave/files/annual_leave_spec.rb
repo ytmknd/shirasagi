@@ -108,59 +108,63 @@ describe "gws_affair_leave_files", type: :feature, dbscope: :example, js: true d
       item1 = request_file(item1)
       item1 = approve_file(item1)
 
-      login_user(user545, to: details_path)
+      # 勤怠詳細の年の選択肢は「現在の年から5年前まで」なので、
+      # 2021年を選べるように現在時刻を start_at に固定する
+      Timecop.freeze(start_at) do
+        login_user(user545, to: details_path)
 
-      within ".gws-attendance" do
-        within "table.index" do
-          expect(page).to have_link user545.long_name
+        within ".gws-attendance" do
+          within "table.index" do
+            expect(page).to have_link user545.long_name
+          end
+
+          # change group
+          within "form" do
+            select user638.groups.first.name, from: 'group_id'
+            click_on I18n.t('ss.buttons.search')
+          end
+          wait_for_js_ready
+
+          within "table.index" do
+            expect(page).to have_link user638.long_name
+            click_on user638.long_name
+          end
+          wait_for_js_ready
         end
 
-        # change group
-        within "form" do
-          select user638.groups.first.name, from: 'group_id'
-          click_on I18n.t('ss.buttons.search')
+        within ".gws-attendance" do
+          # change year month
+          within "form" do
+            select I18n.t("gws/attendance.year", count: 2021), from: 'year'
+            select I18n.t("gws/attendance.month", count: 1), from: 'month'
+            click_on I18n.t('ss.buttons.search')
+          end
+          wait_for_js_ready
         end
-        wait_for_js_ready
 
-        within "table.index" do
-          expect(page).to have_link user638.long_name
-          click_on user638.long_name
+        within "#annual-leave-setting" do
+          expect(page).to have_css(".leave-dates",
+            text: "20#{I18n.t("ss.options.datetime_unit.day")}")
+          expect(page).to have_css(".leave-minutes",
+            text: "155#{I18n.t("ss.hours")}(9300#{I18n.t("datetime.prompts.minute")})")
+          expect(page).to have_css(".effective-leave-minutes",
+            text: "147.25#{I18n.t("ss.hours")}(8835#{I18n.t("datetime.prompts.minute")})")
         end
-        wait_for_js_ready
-      end
 
-      within ".gws-attendance" do
-        # change year month
-        within "form" do
-          select I18n.t("gws/attendance.year", count: 2021), from: 'year'
-          select I18n.t("gws/attendance.month", count: 1), from: 'month'
-          click_on I18n.t('ss.buttons.search')
+        within "#annual-leave" do
+          expect(page).to have_css(".leave-minutes",
+            text: "7.75#{I18n.t("ss.hours")}(465#{I18n.t("datetime.prompts.minute")})")
+          within ".leave-files" do
+            expect(page).to have_link item1.name
+          end
         end
-        wait_for_js_ready
-      end
 
-      within "#annual-leave-setting" do
-        expect(page).to have_css(".leave-dates",
-          text: "20#{I18n.t("ss.options.datetime_unit.day")}")
-        expect(page).to have_css(".leave-minutes",
-          text: "155#{I18n.t("ss.hours")}(9300#{I18n.t("datetime.prompts.minute")})")
-        expect(page).to have_css(".effective-leave-minutes",
-          text: "147.25#{I18n.t("ss.hours")}(8835#{I18n.t("datetime.prompts.minute")})")
-      end
-
-      within "#annual-leave" do
-        expect(page).to have_css(".leave-minutes",
-          text: "7.75#{I18n.t("ss.hours")}(465#{I18n.t("datetime.prompts.minute")})")
-        within ".leave-files" do
-          expect(page).to have_link item1.name
+        within "#paid-leave" do
+          expect(page).to have_css("dd",
+            text: I18n.t("gws/affair.notice.not_found_leave_files"))
+          expect(page).to have_css(".leave-minutes",
+            text: "0#{I18n.t("ss.hours")}(0#{I18n.t("datetime.prompts.minute")})")
         end
-      end
-
-      within "#paid-leave" do
-        expect(page).to have_css("dd",
-          text: I18n.t("gws/affair.notice.not_found_leave_files"))
-        expect(page).to have_css(".leave-minutes",
-          text: "0#{I18n.t("ss.hours")}(0#{I18n.t("datetime.prompts.minute")})")
       end
     end
   end
