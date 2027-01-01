@@ -66,7 +66,7 @@ describe "gws_schedule_facility_plans", type: :feature, dbscope: :example, js: t
       expect(item.approvals).to be_blank
 
       visit gws_schedule_facilities_path(site: site)
-      within first(".fc-event") do
+      within first(".fc-event:not(.fc-holiday)") do
         # click_on item.name
         first(".fc-event-title").click
       end

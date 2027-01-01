@@ -25,7 +25,7 @@ describe "gws_schedule_facility_plans", type: :feature, dbscope: :example, js: t
         wait_for_js_ready
         expect(page).to have_css(".fc-event-approval-request", text: item.name)
       end
-      within first(".fc-event") do
+      within first(".fc-event:not(.fc-holiday)") do
         first(".fc-event-title").click
       end
 
@@ -95,7 +95,7 @@ describe "gws_schedule_facility_plans", type: :feature, dbscope: :example, js: t
         wait_for_js_ready
         expect(page).to have_css(".fc-event-approval-request", text: item.name)
       end
-      within first(".fc-event") do
+      within first(".fc-event:not(.fc-holiday)") do
         first(".fc-event-title").click
       end
 
@@ -166,7 +166,7 @@ describe "gws_schedule_facility_plans", type: :feature, dbscope: :example, js: t
         wait_for_js_ready
         expect(page).to have_css(".fc-event-approval-request", text: item.name)
       end
-      within first(".fc-event") do
+      within first(".fc-event:not(.fc-holiday)") do
         first(".fc-event-title").click
       end
 
